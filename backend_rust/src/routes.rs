@@ -40,6 +40,8 @@ struct ConnectionPayload {
     connection: Option<DatabaseConnection>,
     connection_id: Option<String>,
     database: Option<String>,
+    container: Option<Vec<String>>,
+    kind: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -47,9 +49,12 @@ struct ConnectionPayload {
 struct DescribePayload {
     connection: Option<DatabaseConnection>,
     connection_id: Option<String>,
+    #[serde(default)]
     table: String,
     schema: Option<String>,
     database: Option<String>,
+    path: Option<Vec<String>>,
+    kind: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -119,7 +124,13 @@ async fn auth_me_handler(State(state): State<AppState>, headers: HeaderMap) -> i
     match state.auth.extract_user(&headers) {
         Ok(user) => (
             StatusCode::OK,
-            Json(json!({ "authenticated": true, "user": user })),
+            Json(json!({
+                "authenticated": true,
+                "email": user.email,
+                "name": user.email,
+                "role": user.role,
+                "user": { "email": user.email, "name": user.email, "role": user.role }
+            })),
         ),
         Err(_) => (
             StatusCode::UNAUTHORIZED,
@@ -212,20 +223,73 @@ async fn provider_meta_handler(
         .connection
         .as_ref()
         .map(|c| c.db_type.as_str())
+        .or_else(|| {
+            body.connection_id
+                .as_deref()
+                .and_then(|id| state.storage.get_connection(id))
+                .map(|c| if c.db_type == "redis" { "redis" } else { "sql" })
+        })
         .unwrap_or("postgres");
     let is_kv = db_type == "redis";
+    let container_label = match db_type {
+        "postgres" => ("Esquema", "Esquemas"),
+        "clickhouse" | "mysql" | "mariadb" => ("Banco", "Bancos"),
+        _ => ("Esquema", "Esquemas"),
+    };
     Json(json!({
         "capabilities": {
-            "supportsSql": !is_kv,
+            "queryLanguage": if is_kv { "json" } else { "sql" },
+            "queryDialect": if is_kv { json!("redis") } else { Value::Null },
             "supportsExplain": !is_kv,
-            "supportsSchema": !is_kv,
-            "supportsKeyBrowser": is_kv,
+            "explainFormat": if is_kv { Value::Null } else { json!("text") },
+            "supportsConnectionString": true,
+            "supportsInlineRowEdit": !is_kv,
+            "supportsResultPagination": !is_kv,
+            "supportsTransactions": db_type == "postgres" || db_type == "mysql" || db_type == "mariadb",
             "supportsQueryCancel": false,
             "supportsMonitoring": true,
-            "supportsTransactions": db_type == "postgres" || db_type == "mysql" || db_type == "mariadb"
+            "keyScan": if is_kv { json!({ "cursor": "decimal" }) } else { Value::Null },
+            "containerLevels": if is_kv {
+                json!([])
+            } else {
+                json!([{ "id": "schema", "label": container_label.0, "labelPlural": container_label.1 }])
+            },
+            "containerPathShapes": "exact",
+            "objectKinds": if is_kv {
+                json!([{
+                    "id": "key",
+                    "role": "config",
+                    "label": "Chave",
+                    "labelPlural": "Chaves",
+                    "hasSource": true,
+                    "sourceLanguage": "json",
+                    "enumeratedBy": "key-browser"
+                }])
+            } else {
+                json!([
+                    {
+                        "id": "table",
+                        "role": "relation",
+                        "label": "Tabela",
+                        "labelPlural": "Tabelas",
+                        "hasColumns": true,
+                        "hasSource": true,
+                        "sourceLanguage": "sql"
+                    },
+                    {
+                        "id": "view",
+                        "role": "relation",
+                        "label": "View",
+                        "labelPlural": "Views",
+                        "hasColumns": true,
+                        "hasSource": true,
+                        "sourceLanguage": "sql"
+                    }
+                ])
+            }
         },
         "labels": {
-            "container": if db_type == "postgres" { "Esquema" } else { "Banco de Dados" },
+            "container": container_label.0,
             "object": if is_kv { "Chave" } else { "Tabela" }
         }
     }))
@@ -244,25 +308,42 @@ async fn objects_containers_handler(
         Ok(c) => c,
         Err(resp) => return resp.into_response(),
     };
-    let db_name = if conn.database.is_empty() {
-        "public".to_string()
-    } else {
-        conn.database.clone()
-    };
-    Json(json!({
-        "containers": [{ "name": db_name, "kind": "database" }]
-    }))
-    .into_response()
+    match db_engine::list_containers(&state.http, &conn).await {
+        Ok(containers) => Json(containers).into_response(),
+        Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
+    }
 }
 
 async fn objects_counts_handler(
     State(state): State<AppState>,
     headers: HeaderMap,
+    Json(body): Json<ConnectionPayload>,
 ) -> impl IntoResponse {
     if let Err(code) = state.auth.extract_user(&headers) {
         return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
     }
-    Json(json!({ "counts": {} })).into_response()
+    let conn = match resolve_conn(&state, body.connection, body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    let db_arg = body
+        .container
+        .as_ref()
+        .and_then(|c| c.first())
+        .map(String::as_str)
+        .or(body.database.as_deref());
+    match db_engine::list_objects(&state.http, &conn, db_arg).await {
+        Ok(items) => {
+            let table_count = items.iter().filter(|i| i.kind == "table").count();
+            let view_count = items.iter().filter(|i| i.kind == "view").count();
+            Json(json!({
+                "table": { "count": table_count },
+                "view": { "count": view_count }
+            }))
+            .into_response()
+        }
+        Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
+    }
 }
 
 async fn auth_login_handler(
@@ -276,14 +357,18 @@ async fn auth_login_handler(
         )
             .into_response();
     }
-    let token = state.auth.sign_session(&body.email.trim().to_lowercase());
+    let email_lower = body.email.trim().to_lowercase();
+    let token = state.auth.sign_session(&email_lower);
     let cookie = format!("{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800");
     let mut resp = (
         StatusCode::OK,
         Json(json!({
             "success": true,
             "token": token,
-            "user": { "email": body.email.trim().to_lowercase(), "role": "admin" }
+            "email": email_lower,
+            "name": email_lower,
+            "role": "admin",
+            "user": { "email": email_lower, "name": email_lower, "role": "admin" }
         })),
     )
         .into_response();
@@ -508,8 +593,21 @@ async fn objects_list_handler(
         Ok(c) => c,
         Err(resp) => return resp.into_response(),
     };
-    match db_engine::list_objects(&state.http, &conn, body.database.as_deref()).await {
-        Ok(items) => Json(json!({ "objects": items })).into_response(),
+    let db_arg = body
+        .container
+        .as_ref()
+        .and_then(|c| c.first())
+        .map(String::as_str)
+        .or(body.database.as_deref());
+    match db_engine::list_objects(&state.http, &conn, db_arg).await {
+        Ok(items) => {
+            let filtered: Vec<_> = if let Some(ref k) = body.kind {
+                items.into_iter().filter(|i| &i.kind == k).collect()
+            } else {
+                items
+            };
+            Json(filtered).into_response()
+        }
         Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
     }
 }
@@ -526,16 +624,31 @@ async fn objects_describe_handler(
         Ok(c) => c,
         Err(resp) => return resp.into_response(),
     };
+    let (schema_owned, table_owned) = if let Some(ref p) = body.path {
+        if p.len() >= 2 {
+            (Some(p[0].clone()), p[p.len() - 1].clone())
+        } else {
+            (body.schema.clone(), p.first().cloned().unwrap_or_else(|| body.table.clone()))
+        }
+    } else {
+        (body.schema.clone(), body.table.clone())
+    };
     match db_engine::describe_object(
         &state.http,
         &conn,
-        &body.table,
-        body.schema.as_deref(),
+        &table_owned,
+        schema_owned.as_deref(),
         body.database.as_deref(),
     )
     .await
     {
-        Ok(cols) => Json(json!({ "columns": cols })).into_response(),
+        Ok(cols) => Json(json!({
+            "path": body.path.unwrap_or_else(|| vec![schema_owned.unwrap_or_else(|| "public".to_string()), table_owned]),
+            "columns": cols,
+            "indexes": [],
+            "foreignKeys": []
+        }))
+        .into_response(),
         Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
     }
 }
@@ -552,16 +665,31 @@ async fn objects_source_handler(
         Ok(c) => c,
         Err(resp) => return resp.into_response(),
     };
+    let (schema_owned, table_owned) = if let Some(ref p) = body.path {
+        if p.len() >= 2 {
+            (Some(p[0].clone()), p[p.len() - 1].clone())
+        } else {
+            (body.schema.clone(), p.first().cloned().unwrap_or_else(|| body.table.clone()))
+        }
+    } else {
+        (body.schema.clone(), body.table.clone())
+    };
     match db_engine::get_object_source(
         &state.http,
         &conn,
-        &body.table,
-        body.schema.as_deref(),
+        &table_owned,
+        schema_owned.as_deref(),
         body.database.as_deref(),
     )
     .await
     {
-        Ok(source) => Json(json!({ "source": source })).into_response(),
+        Ok(source) => Json(json!({
+            "kind": body.kind.unwrap_or_else(|| "table".to_string()),
+            "path": body.path.unwrap_or_else(|| vec![schema_owned.unwrap_or_else(|| "public".to_string()), table_owned]),
+            "parts": [{ "kind": "complete", "title": "DDL", "language": "sql", "text": source }],
+            "source": source
+        }))
+        .into_response(),
         Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
     }
 }
@@ -633,9 +761,52 @@ async fn monitoring_handler(
             .await
             .ok()
     };
+    let active_sessions: Vec<Value> = sessions
+        .as_ref()
+        .map(|s| {
+            s.rows
+                .iter()
+                .map(|r| {
+                    json!({
+                        "pid": r.get("pid").or_else(|| r.get("Id")).or_else(|| r.get("query_id")).cloned().unwrap_or(json!(0)),
+                        "user": r.get("user").or_else(|| r.get("User")).cloned().unwrap_or(json!("")),
+                        "database": r.get("database").or_else(|| r.get("db")).cloned().unwrap_or(json!("")),
+                        "state": r.get("state").or_else(|| r.get("State")).cloned().unwrap_or(json!("active")),
+                        "query": r.get("query").or_else(|| r.get("Info")).cloned().unwrap_or(json!("")),
+                        "duration": r.get("duration").or_else(|| r.get("elapsed")).cloned().unwrap_or(json!("0s"))
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let table_stats: Vec<Value> = tables
+        .as_ref()
+        .map(|t| {
+            t.rows
+                .iter()
+                .map(|r| {
+                    json!({
+                        "schemaName": r.get("schema").cloned().unwrap_or(json!("public")),
+                        "tableName": r.get("table_name").cloned().unwrap_or(json!("")),
+                        "rowCount": r.get("estimated_rows").cloned().unwrap_or(json!(0)),
+                        "totalSize": r.get("total_size").or_else(|| r.get("size_mb")).cloned().unwrap_or(json!("0 B"))
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
     Json(json!({
-        "sessions": sessions,
-        "tables": tables
+        "timestamp": chrono::Utc::now().to_rfc3339(),
+        "overview": {
+            "activeConnections": active_sessions.len(),
+            "version": conn.db_type
+        },
+        "performance": {},
+        "activeSessions": active_sessions,
+        "tables": table_stats,
+        "slowQueries": [],
+        "indexes": [],
+        "storage": []
     }))
     .into_response()
 }

@@ -726,9 +726,9 @@ export function ObjectTree({
     }
     return (
       <TreePanel testId="tree-empty" icon={<CircleAlert strokeWidth={1.5} className="w-6 h-6 text-muted-foreground" />}>
-        <h3 className="text-foreground text-xs font-medium mb-1">Nothing to show</h3>
+        <h3 className="text-foreground text-xs font-medium mb-1">Nada para exibir</h3>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          The engine answered, and reported nothing at this level.
+          O banco respondeu, mas não retornou objetos neste nível.
         </p>
       </TreePanel>
     );

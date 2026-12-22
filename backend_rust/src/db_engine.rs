@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::time::Instant;
 
 use mysql_async::prelude::Queryable;
@@ -5,7 +6,8 @@ use serde_json::{Map, Value};
 use tokio_postgres::types::Type;
 
 use crate::models::{
-    ColumnSchema, DatabaseConnection, DatabaseObject, QueryColumn, QueryResult, RedisKeyInfo,
+    ColumnSchema, ContainerItem, DatabaseConnection, DatabaseObject, QueryColumn, QueryResult,
+    RedisKeyInfo,
 };
 
 const DEFAULT_ROW_LIMIT: usize = 500;
@@ -270,6 +272,25 @@ pub async fn execute_query(
     limit: Option<usize>,
     explain_mode: Option<&str>,
 ) -> Result<QueryResult, String> {
+    let mut res = execute_query_inner(http, conn, sql, database, limit, explain_mode).await?;
+    res.fields = res.columns.iter().map(|c| c.name.clone()).collect();
+    res.column_types = res
+        .columns
+        .iter()
+        .map(|c| (c.name.clone(), c.col_type.clone()))
+        .collect();
+    res.execution_time = res.execution_time_ms;
+    Ok(res)
+}
+
+async fn execute_query_inner(
+    http: &reqwest::Client,
+    conn: &DatabaseConnection,
+    sql: &str,
+    database: Option<&str>,
+    limit: Option<usize>,
+    explain_mode: Option<&str>,
+) -> Result<QueryResult, String> {
     let start = Instant::now();
     let max_rows = limit.unwrap_or(DEFAULT_ROW_LIMIT).clamp(1, 5000);
     let trimmed = sql.trim().trim_end_matches(';').trim();
@@ -325,6 +346,7 @@ pub async fn execute_query(
                     execution_time_ms: start.elapsed().as_millis() as u64,
                     truncated,
                     notice: None,
+                    ..Default::default()
                 })
             } else {
                 let affected = client
@@ -339,6 +361,7 @@ pub async fn execute_query(
                     execution_time_ms: start.elapsed().as_millis() as u64,
                     truncated: false,
                     notice: Some(format!("{affected} linha(s) afetada(s).")),
+                    ..Default::default()
                 })
             }
         }
@@ -401,6 +424,7 @@ pub async fn execute_query(
                     execution_time_ms: start.elapsed().as_millis() as u64,
                     truncated,
                     notice: None,
+                    ..Default::default()
                 })
             } else {
                 c.query_drop(&effective_sql)
@@ -417,6 +441,7 @@ pub async fn execute_query(
                     execution_time_ms: start.elapsed().as_millis() as u64,
                     truncated: false,
                     notice: Some(format!("{affected} linha(s) afetada(s).")),
+                    ..Default::default()
                 })
             }
         }
@@ -480,6 +505,7 @@ pub async fn execute_query(
                         execution_time_ms: 0,
                         truncated,
                         notice: None,
+                        ..Default::default()
                     })
                 } else {
                     let affected = c.execute(&sql_owned, []).map_err(|e| e.to_string())? as u64;
@@ -491,6 +517,7 @@ pub async fn execute_query(
                         execution_time_ms: 0,
                         truncated: false,
                         notice: Some(format!("{affected} linha(s) afetada(s).")),
+                        ..Default::default()
                     })
                 }
             })
@@ -573,6 +600,7 @@ pub async fn execute_query(
                     execution_time_ms: start.elapsed().as_millis() as u64,
                     truncated,
                     notice: None,
+                    ..Default::default()
                 })
             } else {
                 Ok(QueryResult {
@@ -592,6 +620,7 @@ pub async fn execute_query(
                     execution_time_ms: start.elapsed().as_millis() as u64,
                     truncated: false,
                     notice: Some("Comando executado no ClickHouse.".to_string()),
+                    ..Default::default()
                 })
             }
         }
@@ -634,9 +663,93 @@ pub async fn execute_query(
                 execution_time_ms: start.elapsed().as_millis() as u64,
                 truncated: false,
                 notice: None,
+                ..Default::default()
             })
         }
         other => Err(format!("Driver não suportado: {other}")),
+    }
+}
+
+pub async fn list_containers(
+    http: &reqwest::Client,
+    conn: &DatabaseConnection,
+) -> Result<Vec<ContainerItem>, String> {
+    match conn.db_type.as_str() {
+        "postgres" => {
+            let res = execute_query(
+                http,
+                conn,
+                "SELECT schema_name AS name FROM information_schema.schemata WHERE schema_name NOT IN ('pg_catalog', 'information_schema') AND schema_name NOT LIKE 'pg_toast%' ORDER BY (schema_name = 'public') DESC, schema_name",
+                None,
+                Some(500),
+                None,
+            )
+            .await?;
+            Ok(res
+                .rows
+                .into_iter()
+                .filter_map(|r| {
+                    let name = r.get("name")?.as_str()?.to_string();
+                    Some(ContainerItem {
+                        path: vec![name.clone()],
+                        is_session_default: if name == "public" { Some(true) } else { None },
+                        name,
+                        level: 0,
+                    })
+                })
+                .collect())
+        }
+        "mysql" | "mariadb" => {
+            let db = if conn.database.is_empty() { "mysql" } else { &conn.database };
+            Ok(vec![ContainerItem {
+                path: vec![db.to_string()],
+                name: db.to_string(),
+                level: 0,
+                is_session_default: Some(true),
+            }])
+        }
+        "sqlite" => Ok(vec![ContainerItem {
+            path: vec!["main".to_string()],
+            name: "main".to_string(),
+            level: 0,
+            is_session_default: Some(true),
+        }]),
+        "clickhouse" => {
+            let res = execute_query(
+                http,
+                conn,
+                "SELECT name FROM system.databases WHERE name NOT IN ('system', 'INFORMATION_SCHEMA', 'information_schema') ORDER BY (name = 'default') DESC, name",
+                None,
+                Some(500),
+                None,
+            )
+            .await?;
+            let list: Vec<ContainerItem> = res
+                .rows
+                .into_iter()
+                .filter_map(|r| {
+                    let name = r.get("name")?.as_str()?.to_string();
+                    Some(ContainerItem {
+                        path: vec![name.clone()],
+                        is_session_default: if name == "default" { Some(true) } else { None },
+                        name,
+                        level: 0,
+                    })
+                })
+                .collect();
+            if list.is_empty() {
+                Ok(vec![ContainerItem {
+                    path: vec!["default".to_string()],
+                    name: "default".to_string(),
+                    level: 0,
+                    is_session_default: Some(true),
+                }])
+            } else {
+                Ok(list)
+            }
+        }
+        "redis" => Ok(Vec::new()),
+        other => Err(format!("Tipo não suportado: {other}")),
     }
 }
 
@@ -647,15 +760,14 @@ pub async fn list_objects(
 ) -> Result<Vec<DatabaseObject>, String> {
     match conn.db_type.as_str() {
         "postgres" => {
-            let res = execute_query(
-                http,
-                conn,
-                "SELECT table_schema, table_name, table_type FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema') ORDER BY table_schema, table_name",
-                database,
-                Some(2000),
-                None,
-            )
-            .await?;
+            let schema_filter = database
+                .filter(|s| !s.trim().is_empty())
+                .map(|s| format!("AND table_schema = '{}'", s.replace('\'', "")))
+                .unwrap_or_default();
+            let sql = format!(
+                "SELECT table_schema, table_name, table_type FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema') {schema_filter} ORDER BY table_schema, table_name"
+            );
+            let res = execute_query(http, conn, &sql, None, Some(2000), None).await?;
             Ok(res
                 .rows
                 .into_iter()
@@ -664,16 +776,20 @@ pub async fn list_objects(
                         Some("VIEW") => "view",
                         _ => "table",
                     };
+                    let schema = r
+                        .get("table_schema")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("public")
+                        .to_string();
+                    let name = r
+                        .get("table_name")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or_default()
+                        .to_string();
                     DatabaseObject {
-                        name: r
-                            .get("table_name")
-                            .and_then(|v| v.as_str())
-                            .unwrap_or_default()
-                            .to_string(),
-                        schema: r
-                            .get("table_schema")
-                            .and_then(|v| v.as_str())
-                            .map(ToString::to_string),
+                        path: vec![schema.clone(), name.clone()],
+                        name,
+                        schema: Some(schema),
                         kind: kind.to_string(),
                         row_count: None,
                         size_bytes: None,
@@ -699,16 +815,20 @@ pub async fn list_objects(
                         Some("VIEW") => "view",
                         _ => "table",
                     };
+                    let schema = r
+                        .get("TABLE_SCHEMA")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("mysql")
+                        .to_string();
+                    let name = r
+                        .get("TABLE_NAME")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or_default()
+                        .to_string();
                     DatabaseObject {
-                        name: r
-                            .get("TABLE_NAME")
-                            .and_then(|v| v.as_str())
-                            .unwrap_or_default()
-                            .to_string(),
-                        schema: r
-                            .get("TABLE_SCHEMA")
-                            .and_then(|v| v.as_str())
-                            .map(ToString::to_string),
+                        path: vec![schema.clone(), name.clone()],
+                        name,
+                        schema: Some(schema),
                         kind: kind.to_string(),
                         row_count: r.get("TABLE_ROWS").and_then(|v| v.as_i64()),
                         size_bytes: r.get("DATA_LENGTH").and_then(|v| v.as_i64()),
@@ -729,20 +849,24 @@ pub async fn list_objects(
             Ok(res
                 .rows
                 .into_iter()
-                .map(|r| DatabaseObject {
-                    name: r
+                .map(|r| {
+                    let name = r
                         .get("name")
                         .and_then(|v| v.as_str())
                         .unwrap_or_default()
-                        .to_string(),
-                    schema: Some("main".to_string()),
-                    kind: r
-                        .get("type")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("table")
-                        .to_string(),
-                    row_count: None,
-                    size_bytes: None,
+                        .to_string();
+                    DatabaseObject {
+                        path: vec!["main".to_string(), name.clone()],
+                        name,
+                        schema: Some("main".to_string()),
+                        kind: r
+                            .get("type")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("table")
+                            .to_string(),
+                        row_count: None,
+                        size_bytes: None,
+                    }
                 })
                 .collect())
         }
@@ -768,16 +892,20 @@ pub async fn list_objects(
                         .and_then(|v| v.as_str())
                         .unwrap_or_default();
                     let kind = if engine.contains("View") { "view" } else { "table" };
+                    let schema = r
+                        .get("database")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("default")
+                        .to_string();
+                    let name = r
+                        .get("name")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or_default()
+                        .to_string();
                     DatabaseObject {
-                        name: r
-                            .get("name")
-                            .and_then(|v| v.as_str())
-                            .unwrap_or_default()
-                            .to_string(),
-                        schema: r
-                            .get("database")
-                            .and_then(|v| v.as_str())
-                            .map(ToString::to_string),
+                        path: vec![schema.clone(), name.clone()],
+                        name,
+                        schema: Some(schema),
                         kind: kind.to_string(),
                         row_count: r
                             .get("total_rows")

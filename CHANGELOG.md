@@ -6,6 +6,21 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [3.0.1] - 22/12/2026
+
+### Corrigido (Contratos 1:1 com a UI Original & Tradução `pt-BR`)
+- **Login (`POST /api/auth/login`, `GET /api/auth/me`):** Adicionados campos `role`, `email` e `name` no nível raiz do JSON de resposta, corrigindo o toast *"Bem-vindo de volta, undefined!"*.
+- **Árvore de Objetos (`ObjectTree`) & `provider-meta` (`src/routes.rs`, `src/db_engine.rs`):**
+  - `POST /api/db/provider-meta` agora retorna `containerLevels`, `containerPathShapes: "exact"`, `objectKinds` (`table`, `view`, `key`), `queryLanguage` e `keyScan`.
+  - `POST /api/db/objects/containers` e `POST /api/db/objects/list` agora retornam arrays JSON diretos com `path`, `name`, `level` e `isSessionDefault`, permitindo abrir bancos, esquemas e tabelas normalmente.
+  - `POST /api/db/objects/counts`, `describe` e `source` alinhados ao formato `KindCount`, `ObjectDetail` (`type`, `indexes`, `foreignKeys`) e `ObjectSourceDocument` (`parts`).
+- **Execução de Queries (`POST /api/db/query`):** Adicionados `fields: string[]`, `columnTypes` e `executionTime` em `QueryResult` para renderização imediata da grade de resultados.
+- **Monitoramento (`POST /api/db/monitoring`):** Alinhado ao schema `MonitoringData` (`overview`, `performance`, `activeSessions`, `tables`, `slowQueries`, `indexes`, `storage`).
+- **Tradução `pt-BR` (`src/components/object-tree/ObjectTree.tsx`):** Traduzido *"Nothing to show / The engine answered, and reported nothing at this level."* para *"Nada para exibir / O banco respondeu, mas não retornou objetos neste nível."*.
+
+### 📊 Métricas de Código (`backend_rust/`)
+- **Total (`backend_rust/`)**: **2.752 linhas** de código em **6 arquivos-fonte** (`6` `.rs`).
+
 ## [3.0.0] - 22/12/2026
 
 ### Adicionado (Nova Stack Paralela Rust `backend_rust/` + UI Original 1:1 Estática)

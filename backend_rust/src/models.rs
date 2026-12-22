@@ -87,13 +87,16 @@ pub struct QueryColumn {
     pub col_type: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct QueryResult {
     pub columns: Vec<QueryColumn>,
+    pub fields: Vec<String>,
+    pub column_types: std::collections::HashMap<String, String>,
     pub rows: Vec<serde_json::Map<String, Value>>,
     pub row_count: usize,
     pub affected_rows: u64,
+    pub execution_time: u64,
     pub execution_time_ms: u64,
     pub truncated: bool,
     pub notice: Option<String>,
@@ -101,7 +104,18 @@ pub struct QueryResult {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct ContainerItem {
+    pub path: Vec<String>,
+    pub name: String,
+    pub level: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_session_default: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DatabaseObject {
+    pub path: Vec<String>,
     pub name: String,
     pub schema: Option<String>,
     pub kind: String, // table | view | database | schema | function
@@ -113,6 +127,7 @@ pub struct DatabaseObject {
 #[serde(rename_all = "camelCase")]
 pub struct ColumnSchema {
     pub name: String,
+    #[serde(rename = "type")]
     pub data_type: String,
     pub nullable: bool,
     pub is_primary_key: bool,
