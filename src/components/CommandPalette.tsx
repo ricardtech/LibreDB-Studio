@@ -132,31 +132,31 @@ export function CommandPalette({
       className="sm:max-w-[560px] bg-surface border-hairline-strong"
       showCloseButton={false}
     >
-      <CommandInput placeholder="Search tables, connections, queries, actions..." className="text-fg" />
+      <CommandInput placeholder="Pesquisar tabelas, conexões, consultas, ações..." className="text-fg" />
       <CommandList className="max-h-[400px]">
-        <CommandEmpty className="text-fg-muted">No results found.</CommandEmpty>
+        <CommandEmpty className="text-fg-muted">Nenhum resultado encontrado.</CommandEmpty>
 
         {/* Quick Actions */}
         <CommandGroup heading="Actions">
           <CommandItem onSelect={() => runAction(onExecuteQuery)}>
             <Play strokeWidth={1.5} className="w-3.5 h-3.5 text-hue-blue" />
-            <span>Run Query</span>
+            <span>Executar Consulta</span>
             <CommandShortcut>{shortcutLabel(SHORTCUTS.executeQuery)}</CommandShortcut>
           </CommandItem>
           {/* Not where the provider withholds the SQL formatter: the editor's own Format reads the same capability. */}
           {capabilities?.supportsSqlFormat !== false && (
             <CommandItem onSelect={() => runAction(onFormatQuery)}>
               <TextAlignStart strokeWidth={1.5} className="w-3.5 h-3.5 text-fg-tertiary" />
-              <span>Format Query</span>
+              <span>Formatar Consulta</span>
             </CommandItem>
           )}
           <CommandItem onSelect={() => runAction(onSaveQuery)}>
             <Save strokeWidth={1.5} className="w-3.5 h-3.5 text-fg-tertiary" />
-            <span>Save Current Query</span>
+            <span>Salvar Consulta Atual</span>
           </CommandItem>
           <CommandItem onSelect={() => runAction(onShowShortcuts)}>
             <Keyboard strokeWidth={1.5} className="w-3.5 h-3.5 text-fg-tertiary" />
-            <span>Keyboard Shortcuts</span>
+            <span>Atalhos de Teclado</span>
             <CommandShortcut>?</CommandShortcut>
           </CommandItem>
           {onAskAgent && (
@@ -173,27 +173,27 @@ export function CommandPalette({
           {onAddConnection && (
             <CommandItem onSelect={() => runAction(onAddConnection)}>
               <Plus strokeWidth={1.5} className="w-3.5 h-3.5 text-hue-emerald" />
-              <span>New Connection</span>
+              <span>Nova Conexão</span>
             </CommandItem>
           )}
           <CommandItem onSelect={() => runAction(onNavigateHealth)}>
             <Activity strokeWidth={1.5} className="w-3.5 h-3.5 text-hue-emerald" />
-            <span>Health Dashboard</span>
+            <span>Painel de Saúde</span>
           </CommandItem>
           <CommandItem onSelect={() => runAction(onNavigateMonitoring)}>
             <Gauge strokeWidth={1.5} className="w-3.5 h-3.5 text-hue-purple" />
-            <span>Monitoring</span>
+            <span>Monitoramento</span>
           </CommandItem>
           {/* Not on a Cypher connection: its relationship types are no tables (SR20). */}
           {activeConnection && offersSchemaDiagram(capabilities) && (
             <CommandItem onSelect={() => runAction(onShowDiagram)}>
               <Layers strokeWidth={1.5} className="w-3.5 h-3.5 text-hue-cyan" />
-              <span>Schema Diagram (ERD)</span>
+              <span>Diagrama ERD</span>
             </CommandItem>
           )}
           <CommandItem onSelect={() => runAction(onLogout)}>
             <LogOut strokeWidth={1.5} className="w-3.5 h-3.5 text-hue-red" />
-            <span>Logout</span>
+            <span>Sair</span>
           </CommandItem>
         </CommandGroup>
 
@@ -207,7 +207,7 @@ export function CommandPalette({
                   <Icon className="w-3.5 h-3.5" />
                   <span>{conn.name}</span>
                   {activeConnection?.id === conn.id && (
-                    <span className="ml-auto text-xs text-success font-medium">Active</span>
+                    <span className="ml-auto text-xs text-success font-medium">Ativa</span>
                   )}
                 </CommandItem>
               );

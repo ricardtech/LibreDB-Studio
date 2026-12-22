@@ -848,7 +848,7 @@ export function DataCharts({
     return (
       <div className="h-full flex flex-col items-center justify-center bg-sunken text-fg-muted">
         <TrendingUp className="w-12 h-12 mb-4 opacity-30" />
-        <p className="text-xs font-medium mb-1">Cannot Visualize Data</p>
+        <p className="text-xs font-medium mb-1">Não foi possível visualizar os dados</p>
         <p className="text-xs text-fg-subtle">{analysis.reason}</p>
       </div>
     );
@@ -937,10 +937,10 @@ export function DataCharts({
         {/* X-Axis Selector */}
         {chartType !== "pie" && (
           <div className="flex items-center gap-2">
-            <span className="text-xs text-fg-subtle">X-Axis</span>
+            <span className="text-xs text-fg-subtle">Eixo X</span>
             <Select value={xAxis} onValueChange={setXAxis}>
               <SelectTrigger className="h-7 w-[140px] text-xs bg-fill border-hairline-strong">
-                <SelectValue placeholder="Select field" />
+                <SelectValue placeholder="Selecionar campo" />
               </SelectTrigger>
               <SelectContent className="bg-overlay border-hairline-strong">
                 {analysis.fields.map((field) => (
@@ -1077,7 +1077,7 @@ export function DataCharts({
           <div className="flex items-center gap-1">
             <input
               type="text"
-              placeholder="Chart name..."
+              placeholder="Nome do gráfico..."
               value={saveName}
               onChange={(e) => setSaveName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSaveChart()}
@@ -1129,7 +1129,7 @@ export function DataCharts({
                           deleteSavedChart(chart.id);
                         }}
                         aria-label="Delete chart"
-                        title="Delete chart"
+                        title="Excluir gráfico"
                         className="text-fg-subtle hover:text-danger"
                       >
                         <X strokeWidth={1.5} className="w-3 h-3" />

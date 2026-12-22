@@ -120,11 +120,11 @@ function formatRelativeTime(date: Date | string) {
   const secs = Math.floor(diff / 1000);
   if (secs < 60) return "just now";
   const mins = Math.floor(secs / 60);
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 60) return `${mins}m atrás`;
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return `${hours}h atrás`;
   const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  return `${days}d atrás`;
 }
 
 function formatNumber(n: number) {
@@ -1334,7 +1334,7 @@ function EmptyState() {
             asChild
             className="bg-brand-solid hover:bg-brand-solid-hover text-white px-6 py-2.5 shadow-[0_0_30px_rgba(59,130,246,0.3)] hover:shadow-[0_0_40px_rgba(59,130,246,0.4)] transition-all"
           >
-            <Link href="/">Connect Your First Database</Link>
+            <Link href="/">Conecte Seu Primeiro Banco de Dados</Link>
           </Button>
         </motion.div>
       </motion.div>

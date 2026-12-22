@@ -261,7 +261,7 @@ function CreateTableForm({
               <TableIcon strokeWidth={1.5} className="w-5 h-5 text-brand" />
             </div>
             <div>
-              <DialogTitle className="text-xs font-medium">Create New Table</DialogTitle>
+              <DialogTitle className="text-xs font-medium">Criar Nova Tabela</DialogTitle>
               <p className="text-xs text-fg-muted mt-1 font-medium">
                 {qualified ? `In ${objectPathLabel(container)}` : "Define schema structure"}
               </p>
@@ -274,7 +274,7 @@ function CreateTableForm({
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <Settings2 strokeWidth={1.5} className="w-3.5 h-3.5 text-brand/50" />
-              <Label className="text-xs font-medium text-fg-muted">General Settings</Label>
+              <Label className="text-xs font-medium text-fg-muted">Configurações Gerais</Label>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="tableName" className="text-xs font-medium text-fg-tertiary">
@@ -302,7 +302,7 @@ function CreateTableForm({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Type strokeWidth={1.5} className="w-3.5 h-3.5 text-success/50" />
-                <Label className="text-xs font-medium text-fg-muted">Column Definitions</Label>
+                <Label className="text-xs font-medium text-fg-muted">Definição de Colunas</Label>
               </div>
               <Button
                 variant="ghost"
@@ -321,7 +321,7 @@ function CreateTableForm({
                   className="flex items-end gap-3 p-3 rounded-lg bg-panel border border-hairline group hover:border-hairline-strong transition-colors"
                 >
                   <div className="flex-1 space-y-2">
-                    <Label className="text-xs text-fg-muted font-medium">Column Name</Label>
+                    <Label className="text-xs text-fg-muted font-medium">Nome da Coluna</Label>
                     <Input
                       value={col.name}
                       onChange={(e) => updateColumn(index, { name: e.target.value })}
@@ -338,7 +338,7 @@ function CreateTableForm({
                   </div>
 
                   <div className="w-40 space-y-2">
-                    <Label className="text-xs text-fg-muted font-medium">Type</Label>
+                    <Label className="text-xs text-fg-muted font-medium">Tipo</Label>
                     <Select value={col.type} onValueChange={(val) => updateColumn(index, { type: val })}>
                       <SelectTrigger className="h-8 text-xs bg-surface border-hairline">
                         <SelectValue />
@@ -423,9 +423,9 @@ function CreateTableForm({
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-brand-tint" />
-                <span className="text-xs font-medium text-fg-muted">SQL Preview</span>
+                <span className="text-xs font-medium text-fg-muted">Prévia SQL</span>
               </div>
-              <span className="text-[0.625rem] text-fg-faint">Auto-generated</span>
+              <span className="text-[0.625rem] text-fg-faint">Gerado automaticamente</span>
             </div>
             <pre className="text-xs text-brand/80 whitespace-pre-wrap leading-relaxed">
               {generateSQL() ||

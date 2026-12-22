@@ -690,7 +690,7 @@ function AIExplainTab({
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500/20 to-blue-500/10 flex items-center justify-center mb-4">
           <Sparkles strokeWidth={1.5} className="w-7 h-7 text-hue-purple" />
         </div>
-        <h3 className="text-xs font-medium text-fg mb-1">AI Query Analysis</h3>
+        <h3 className="text-xs font-medium text-fg mb-1">Análise de Consulta com IA</h3>
         <p className="text-xs text-fg-muted max-w-[280px] leading-relaxed mb-4">
           Get a plain-language explanation of your query&apos;s execution plan with concrete optimization suggestions.
         </p>
@@ -707,7 +707,7 @@ function AIExplainTab({
           <Sparkles strokeWidth={1.5} className="w-3 h-3" />
           Analyze with AI
         </button>
-        {!query && <p className="text-xs text-fg-subtle mt-2">Run a query first to enable AI analysis.</p>}
+        {!query && <p className="text-xs text-fg-subtle mt-2">Execute uma consulta primeiro para habilitar a análise.</p>}
       </div>
     );
   }
@@ -718,7 +718,7 @@ function AIExplainTab({
       <div className="flex items-center justify-between px-4 py-2 border-b border-hairline bg-surface">
         <div className="flex items-center gap-2">
           <Sparkles strokeWidth={1.5} className="w-3 h-3 text-hue-purple" />
-          <span className="text-xs font-medium text-hue-purple">AI Analysis</span>
+          <span className="text-xs font-medium text-hue-purple">Análise com IA</span>
         </div>
         <button
           onClick={analyzeWithAI}
@@ -748,7 +748,7 @@ function AIExplainTab({
         {isLoading && !aiResponse && (
           <div className="flex items-center gap-3 text-fg-muted text-xs">
             <LoaderCircle strokeWidth={1.5} className="w-3.5 h-3.5 animate-spin text-hue-purple" />
-            <span>Analyzing execution plan...</span>
+            <span>Analisando plano de execução...</span>
           </div>
         )}
 
@@ -850,7 +850,7 @@ export function VisualExplain({ plan, query, schemaContext, databaseType, onLoad
         <div className="w-12 h-12 rounded-xl bg-fill flex items-center justify-center mb-4">
           <Activity strokeWidth={1.5} className="w-6 h-6 text-fg-subtle" />
         </div>
-        <h3 className="text-xs font-medium text-fg-secondary mb-1">No execution plan</h3>
+        <h3 className="text-xs font-medium text-fg-secondary mb-1">Nenhum plano de execução</h3>
         <p className="text-xs text-fg-subtle max-w-[240px]">
           Run a SELECT query to see its execution plan and performance insights.
         </p>
@@ -881,7 +881,7 @@ export function VisualExplain({ plan, query, schemaContext, databaseType, onLoad
                 <>
                   <div className="flex items-center gap-2">
                     <Clock strokeWidth={1.5} className="w-3 h-3 text-brand" />
-                    <span className="text-xs font-medium text-fg">Estimated plan</span>
+                    <span className="text-xs font-medium text-fg">Plano estimado</span>
                     <span className="text-xs text-fg-subtle">not executed</span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -958,7 +958,7 @@ export function VisualExplain({ plan, query, schemaContext, databaseType, onLoad
             {/* Warnings */}
             {analysis && analysis.warnings.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-xs font-medium text-fg-muted mb-2">Performance Issues</h3>
+                <h3 className="text-xs font-medium text-fg-muted mb-2">Problemas de Desempenho</h3>
                 {analysis.warnings.map((warning, idx) => (
                   <div
                     key={idx}
@@ -1017,7 +1017,7 @@ export function VisualExplain({ plan, query, schemaContext, databaseType, onLoad
                   <Info strokeWidth={1.5} className="w-3 h-3 text-fg-muted" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-medium text-fg-secondary">Plan could not be read</h4>
+                  <h4 className="text-xs font-medium text-fg-secondary">Não foi possível ler o plano</h4>
                   <p className="text-xs text-fg-muted">The raw tab shows the plan as the server sent it.</p>
                 </div>
               </div>
@@ -1030,8 +1030,8 @@ export function VisualExplain({ plan, query, schemaContext, databaseType, onLoad
                   <CircleCheck strokeWidth={1.5} className="w-3 h-3 text-success" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-medium text-success-bright">Query looks good</h4>
-                  <p className="text-xs text-fg-muted">No obvious performance issues detected.</p>
+                  <h4 className="text-xs font-medium text-success-bright">Consulta otimizada</h4>
+                  <p className="text-xs text-fg-muted">Nenhum problema óbvio de desempenho detectado.</p>
                 </div>
               </div>
             )}
@@ -1051,7 +1051,7 @@ export function VisualExplain({ plan, query, schemaContext, databaseType, onLoad
 
             {/* Plan tree preview */}
             <div>
-              <h3 className="text-xs font-medium text-fg-muted mb-2">Execution Plan</h3>
+              <h3 className="text-xs font-medium text-fg-muted mb-2">Plano de Execução</h3>
               <div className="rounded-lg border border-hairline bg-fill-subtle p-2">
                 {rootPlan && analysis && <PlanNode node={rootPlan} scale={planScale(analysis)} />}
               </div>

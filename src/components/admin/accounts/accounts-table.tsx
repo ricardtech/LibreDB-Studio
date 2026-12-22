@@ -102,7 +102,7 @@ function RowMenu({ account, actions }: { account: PublicAccount; actions: Accoun
 export function AccountsTableSkeleton() {
   return (
     <div aria-busy="true" className="overflow-hidden rounded-xl border border-hairline bg-panel">
-      <span className="sr-only">Loading accounts</span>
+      <span className="sr-only">Carregando contas</span>
       <div className="h-10 border-b border-hairline" />
       {[0, 1, 2, 3, 4].map((row) => (
         <div key={row} className="flex items-center gap-6 border-b border-hairline px-4 py-3.5 last:border-0">
@@ -130,14 +130,14 @@ export function AccountsTable({
     <Table>
       <TableHeader>
         <TableRow className="border-hairline hover:bg-transparent">
-          <TableHead className={cn(HEAD, "pl-4")}>Email</TableHead>
+          <TableHead className={cn(HEAD, "pl-4")}>E-mail</TableHead>
           <TableHead className={cn(HEAD, "hidden md:table-cell")}>{isPt ? "Papel" : "Role"}</TableHead>
           <TableHead className={cn(HEAD, "hidden md:table-cell")}>Status</TableHead>
           <TableHead className={cn(HEAD, "hidden md:table-cell")}>{isPt ? "Dois Fatores" : "Two-factor"}</TableHead>
           <TableHead className={cn(HEAD, "hidden md:table-cell")}>{isPt ? "Chaves de Acesso" : "Passkeys"}</TableHead>
           <TableHead className={cn(HEAD, "hidden lg:table-cell")}>{isPt ? "Criado em" : "Created"}</TableHead>
           <TableHead className="w-12 pr-3">
-            <span className="sr-only">Actions</span>
+            <span className="sr-only">Ações</span>
           </TableHead>
         </TableRow>
       </TableHeader>

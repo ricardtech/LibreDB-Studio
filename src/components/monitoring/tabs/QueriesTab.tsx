@@ -199,7 +199,7 @@ export function QueriesTab({ data, loading, labels }: QueriesTabProps) {
           ) : slowQueries.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Search strokeWidth={1.5} className="h-8 w-8 mx-auto mb-2 opacity-50" />
-              <p className="text-xs">No query statistics available.</p>
+              <p className="text-xs">Nenhuma estatística de consulta disponível.</p>
               <p className="text-xs mt-1">
                 {labels?.slowQueriesEmptyState ?? "Enable pg_stat_statements extension to see query stats."}
               </p>
@@ -209,7 +209,7 @@ export function QueriesTab({ data, loading, labels }: QueriesTabProps) {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="text-xs w-[40%]">Query</TableHead>
+                    <TableHead className="text-xs w-[40%]">Consulta</TableHead>
                     <TableHead className="text-xs hidden sm:table-cell">
                       <Button
                         variant="ghost"

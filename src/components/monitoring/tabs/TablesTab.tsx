@@ -125,7 +125,7 @@ function VacuumNote({
     return <p className="text-xs sm:text-xs text-muted-foreground mt-1">{needingVacuum > 0 ? "Need" : "OK"}</p>;
   }
   if (unsupported) {
-    return <p className="text-xs sm:text-xs text-muted-foreground mt-1">Not supported</p>;
+    return <p className="text-xs sm:text-xs text-muted-foreground mt-1">Não suportado</p>;
   }
   return null;
 }
@@ -389,7 +389,7 @@ export function TablesTab({
 
         <Card className="p-0">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-2 sm:p-4 pb-1 sm:pb-2">
-            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Size</CardTitle>
+            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Tamanho</CardTitle>
             <Search strokeWidth={1.5} className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent className="p-2 sm:p-4 pt-0">
@@ -431,7 +431,7 @@ export function TablesTab({
               Table Statistics
             </CardTitle>
             <Input
-              placeholder="Search..."
+              placeholder="Pesquisar..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full sm:w-[200px] h-8 text-xs"
@@ -451,13 +451,13 @@ export function TablesTab({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="text-xs">Table</TableHead>
-                    <TableHead className="text-right text-xs">Rows</TableHead>
-                    <TableHead className="text-right text-xs">Size</TableHead>
-                    <TableHead className="text-right text-xs hidden md:table-cell">Index</TableHead>
-                    <TableHead className="text-right text-xs hidden sm:table-cell">Bloat</TableHead>
+                    <TableHead className="text-xs">Tabela</TableHead>
+                    <TableHead className="text-right text-xs">Linhas</TableHead>
+                    <TableHead className="text-right text-xs">Tamanho</TableHead>
+                    <TableHead className="text-right text-xs hidden md:table-cell">Índice</TableHead>
+                    <TableHead className="text-right text-xs hidden sm:table-cell">Inchaço</TableHead>
                     <TableHead className="text-xs hidden lg:table-cell">Vacuum</TableHead>
-                    <TableHead className="text-right text-xs w-20">Act</TableHead>
+                    <TableHead className="text-right text-xs w-20">Ação</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

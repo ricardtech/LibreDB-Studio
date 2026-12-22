@@ -80,10 +80,10 @@ import { CatalogSelect } from "@/components/catalog-select";
  * `DBCC CHECKDB`, SQLite's `VACUUM`) - see `maintenanceControl` (#496).
  */
 const TABLE_ACTIONS: { type: MaintenanceType; label: string; Icon: LucideIcon; hover: string }[] = [
-  { type: "analyze", label: "Analyze", Icon: Search, hover: "hover:text-hue-yellow" },
-  { type: "vacuum", label: "Vacuum", Icon: HardDrive, hover: "hover:text-hue-blue" },
+  { type: "analyze", label: "Analisar", Icon: Search, hover: "hover:text-hue-yellow" },
+  { type: "vacuum", label: "Otimizar (Vacuum)", Icon: HardDrive, hover: "hover:text-hue-blue" },
   { type: "optimize", label: "Optimize", Icon: Wrench, hover: "hover:text-hue-blue" },
-  { type: "reindex", label: "Reindex", Icon: RefreshCw, hover: "hover:text-hue-purple" },
+  { type: "reindex", label: "Reindexar", Icon: RefreshCw, hover: "hover:text-hue-purple" },
   { type: "check", label: "Check", Icon: ShieldCheck, hover: "hover:text-hue-green" },
 ];
 
@@ -455,9 +455,9 @@ export function OperationsTab() {
   const globalReindex = vacuumOperation !== "reindex" && !declared.has("reindex") && offers("reindex", "global");
   // What each whole-database card's button says, so the confirmation names the run the way the card did.
   const globalNames: Partial<Record<MaintenanceOperation, string>> = {
-    analyze: labels?.analyzeGlobalLabel ?? "Run Analyze",
+    analyze: labels?.analyzeGlobalLabel ?? "Executar Analyze",
     reindex: labels?.reindexGlobalLabel ?? "Run Reindex",
-    [vacuumOperation]: labels?.vacuumGlobalLabel ?? "Run Vacuum",
+    [vacuumOperation]: labels?.vacuumGlobalLabel ?? "Executar Vacuum",
     ...Object.fromEntries(declaredCards.map((card) => [card.type, card.label ?? card.title])),
   };
   // Declared cards count: an engine may offer none of the operations the three worded cards send.
@@ -690,8 +690,8 @@ export function OperationsTab() {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-center">
         <Database className="h-12 w-12 text-fg-faint mb-4" />
-        <h3 className="text-lg font-semibold text-fg-secondary mb-2">No Database Connections</h3>
-        <p className="text-fg-muted text-sm">Please add a database connection from the editor first.</p>
+        <h3 className="text-lg font-semibold text-fg-secondary mb-2">Nenhuma Conexão Cadastrada</h3>
+        <p className="text-fg-muted text-sm">Adicione uma conexão de banco de dados no editor primeiro.</p>
       </div>
     );
   }
@@ -702,7 +702,7 @@ export function OperationsTab() {
       <div className="flex items-center justify-between">
         <Select value={selectedConnection?.id || ""} onValueChange={handleConnectionChange}>
           <SelectTrigger className="w-full sm:w-[280px] bg-panel border-hairline-strong text-fg-secondary">
-            <SelectValue placeholder="Select connection">
+            <SelectValue placeholder="Selecionar conexão">
               {selectedConnection && (
                 <div className="flex items-center gap-2">
                   <Database className="h-4 w-4 flex-shrink-0" />
@@ -987,7 +987,7 @@ export function OperationsTab() {
                         </div>
                         <div className="flex items-center gap-2 text-xs text-fg-muted">
                           {table.addressed ? (
-                            <span data-testid="operations-addressed-unmeasured">Not measured</span>
+                            <span data-testid="operations-addressed-unmeasured">Não medido</span>
                           ) : (
                             <>
                               {/* Dropped whole, separator included, where the catalog published no
@@ -1187,7 +1187,7 @@ export function OperationsTab() {
         <div className="rounded-xl border border-hairline bg-panel">
           <div className="p-4 border-b border-hairline flex items-center gap-2">
             <Clock className="w-4 h-4 text-fg-muted" />
-            <span className="text-xs font-bold text-fg-secondary">Operation Log (this session)</span>
+            <span className="text-xs font-bold text-fg-secondary">Log de Operações (esta sessão)</span>
           </div>
           <div className="max-h-[200px] overflow-y-auto divide-y divide-hairline">
             {operationLog.map((entry) => (
@@ -1228,7 +1228,7 @@ export function OperationsTab() {
       <AlertDialog open={!!confirmKill} onOpenChange={() => setConfirmKill(null)}>
         <AlertDialogContent className="bg-surface border-hairline-strong" {...confirmKillReturnFocus}>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-fg">Terminate Session?</AlertDialogTitle>
+            <AlertDialogTitle className="text-fg">Encerrar Sessão?</AlertDialogTitle>
             <AlertDialogDescription className="text-fg-tertiary">
               Are you sure you want to terminate session{" "}
               <span className="font-mono font-bold text-fg">{confirmKill?.pid}</span>
@@ -1245,7 +1245,7 @@ export function OperationsTab() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="border-hairline-strong text-fg-tertiary">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="border-hairline-strong text-fg-tertiary">Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmKill}
               className="bg-danger-solid text-white hover:bg-danger-solid-hover"
@@ -1280,7 +1280,7 @@ export function OperationsTab() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="border-hairline-strong text-fg-tertiary">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="border-hairline-strong text-fg-tertiary">Cancelar</AlertDialogCancel>
             <AlertDialogAction onClick={handleConfirmGlobal}>{confirmGlobal?.name}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

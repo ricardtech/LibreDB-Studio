@@ -338,7 +338,7 @@ function Legend({ graph, palette }: { graph: ResultGraph; palette: readonly stri
     <section aria-label="Legend" className="p-3 text-xs">
       {graph.labels.length > 0 && (
         <>
-          <h3 className="mb-1 font-medium text-fg-secondary">Labels</h3>
+          <h3 className="mb-1 font-medium text-fg-secondary">Rótulos</h3>
           <ul className="mb-3 space-y-1">
             {graph.labels.map(({ label, count, colorIndex }) => (
               <li key={label} className="flex items-center gap-2">
@@ -352,7 +352,7 @@ function Legend({ graph, palette }: { graph: ResultGraph; palette: readonly stri
       )}
       {graph.relationshipTypes.length > 0 && (
         <>
-          <h3 className="mb-1 font-medium text-fg-secondary">Relationship types</h3>
+          <h3 className="mb-1 font-medium text-fg-secondary">Tipos de relacionamento</h3>
           <ul className="space-y-1">
             {graph.relationshipTypes.map(({ type, count }) => (
               <li key={type} className="flex items-center gap-2">
@@ -403,9 +403,9 @@ function Inspector({ selected, graph, onClose }: { selected: Selected; graph: Re
           </>
         )}
       </dl>
-      <h4 className="mt-3 mb-1 font-medium text-fg-secondary">Properties</h4>
+      <h4 className="mt-3 mb-1 font-medium text-fg-secondary">Propriedades</h4>
       {properties.length === 0 ? (
-        <p className="text-fg-muted">No properties</p>
+        <p className="text-fg-muted">Sem propriedades</p>
       ) : (
         <dl className="space-y-1">
           {properties.map(([key, property]) => (

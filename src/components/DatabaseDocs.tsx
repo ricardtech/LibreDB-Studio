@@ -210,7 +210,7 @@ export function DatabaseDocs({ schema, schemaContext, databaseType, capabilities
           <div className="p-1 rounded bg-hue-teal-tint/10">
             <FileText strokeWidth={1.5} className="w-3 h-3 text-hue-teal" />
           </div>
-          <span className="text-xs font-medium text-hue-teal">Database Docs</span>
+          <span className="text-xs font-medium text-hue-teal">Documentação do Banco</span>
           <span className="text-[0.625rem] text-fg-muted font-mono">{relationCountLabel(relations, capabilities)}</span>
         </div>
         <div className="flex items-center gap-1.5">
@@ -243,7 +243,7 @@ export function DatabaseDocs({ schema, schemaContext, databaseType, capabilities
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search tables or columns..."
+            placeholder="Pesquisar tabelas ou colunas..."
             className="w-full bg-overlay border border-hairline-strong rounded-lg pl-7 pr-3 py-1.5 text-xs text-fg placeholder:text-fg-subtle outline-none focus:border-hue-teal-tint/30"
           />
         </div>
@@ -260,14 +260,14 @@ export function DatabaseDocs({ schema, schemaContext, databaseType, capabilities
           <div className="bg-hue-teal-tint/5 border border-hue-teal-tint/10 rounded-lg p-4 mb-4">
             <div className="flex items-center gap-2 mb-3">
               <Sparkles strokeWidth={1.5} className="w-3 h-3 text-hue-teal" />
-              <span className="text-xs font-medium text-hue-teal">AI-Generated Documentation</span>
+              <span className="text-xs font-medium text-hue-teal">Documentação Gerada por IA</span>
               {isAiLoading && <LoaderCircle strokeWidth={1.5} className="w-3 h-3 animate-spin text-hue-teal" />}
             </div>
             {aiDocs && <div className="prose prose-invert prose-xs max-w-none">{renderMarkdown(aiDocs)}</div>}
           </div>
         )}
 
-        <h3 className="text-xs font-medium text-fg-tertiary">Table Reference</h3>
+        <h3 className="text-xs font-medium text-fg-tertiary">Referência da Tabela</h3>
         {filteredSchema.map((table) => (
           <div key={pathKey(table.path)} className="bg-surface border border-hairline rounded-lg overflow-hidden">
             <div className="px-3 py-2 flex items-center justify-between">
@@ -284,10 +284,10 @@ export function DatabaseDocs({ schema, schemaContext, databaseType, capabilities
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="text-fg-muted">
-                      <th className="text-left px-3 py-1 font-normal">Column</th>
-                      <th className="text-left px-3 py-1 font-normal">Type</th>
+                      <th className="text-left px-3 py-1 font-normal">Coluna</th>
+                      <th className="text-left px-3 py-1 font-normal">Tipo</th>
                       <th className="text-left px-3 py-1 font-normal">PK</th>
-                      <th className="text-left px-3 py-1 font-normal">Nullable</th>
+                      <th className="text-left px-3 py-1 font-normal">Nulo</th>
                     </tr>
                   </thead>
                   <tbody>

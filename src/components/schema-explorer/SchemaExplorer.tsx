@@ -86,7 +86,7 @@ export const SchemaExplorer = React.memo(function SchemaExplorer({
           <LoaderCircle strokeWidth={1.5} className="w-8 h-8 animate-spin text-brand/20" />
           <Database strokeWidth={1.5} className="w-3.5 h-3.5 absolute inset-0 m-auto text-brand animate-pulse" />
         </div>
-        <span className="text-xs font-medium animate-pulse">Scanning Schema...</span>
+        <span className="text-xs font-medium animate-pulse">Lendo Esquema...</span>
       </div>
     );
   }
@@ -104,7 +104,7 @@ export const SchemaExplorer = React.memo(function SchemaExplorer({
         <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4 border border-border">
           <CircleAlert strokeWidth={1.5} className="w-6 h-6 text-warning" />
         </div>
-        <h3 className="text-foreground text-xs font-medium mb-1">Schema could not be read</h3>
+        <h3 className="text-foreground text-xs font-medium mb-1">Não foi possível ler o esquema</h3>
         <p className="text-xs text-muted-foreground leading-relaxed break-words">{schemaError}</p>
       </div>
     );
@@ -116,7 +116,7 @@ export const SchemaExplorer = React.memo(function SchemaExplorer({
         <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4 border border-border">
           <CircleAlert strokeWidth={1.5} className="w-6 h-6 text-muted-foreground" />
         </div>
-        <h3 className="text-foreground text-xs font-medium mb-1">No structures found</h3>
+        <h3 className="text-foreground text-xs font-medium mb-1">Nenhuma estrutura encontrada</h3>
         <p className="text-xs text-muted-foreground leading-relaxed">
           We couldn&apos;t find any tables or views in this connection.
         </p>
@@ -140,7 +140,7 @@ export const SchemaExplorer = React.memo(function SchemaExplorer({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Database strokeWidth={1.5} className="w-3.5 h-3.5 text-brand/50" />
-            <span className="text-xs font-medium text-muted-foreground">Explorer</span>
+            <span className="text-xs font-medium text-muted-foreground">Explorador</span>
           </div>
           <div className="flex items-center gap-1.5">
             {isAdmin && (
@@ -182,7 +182,7 @@ export const SchemaExplorer = React.memo(function SchemaExplorer({
             <button
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
-              title="Clear search"
+              title="Limpar busca"
               className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               <Hash strokeWidth={1.5} className="w-3.5 h-3.5 rotate-45" />

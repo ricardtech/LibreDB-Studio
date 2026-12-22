@@ -125,7 +125,7 @@ export function StorageTab({ data, loading }: StorageTabProps) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
         <Card className="p-0">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-2 sm:p-4 pb-1 sm:pb-2">
-            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">DB Size</CardTitle>
+            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Tamanho do Banco</CardTitle>
             <Database strokeWidth={1.5} className="h-3 w-3 sm:h-4 sm:w-4 text-hue-blue" />
           </CardHeader>
           <CardContent className="p-2 sm:p-4 pt-0">
@@ -135,7 +135,7 @@ export function StorageTab({ data, loading }: StorageTabProps) {
 
         <Card className="p-0">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-2 sm:p-4 pb-1 sm:pb-2">
-            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Tables</CardTitle>
+            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Tabelas</CardTitle>
             <HardDrive strokeWidth={1.5} className="h-3 w-3 sm:h-4 sm:w-4 text-hue-green" />
           </CardHeader>
           <CardContent className="p-2 sm:p-4 pt-0">
@@ -158,7 +158,7 @@ export function StorageTab({ data, loading }: StorageTabProps) {
 
         <Card className="p-0">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-2 sm:p-4 pb-1 sm:pb-2">
-            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Indexes</CardTitle>
+            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Índices</CardTitle>
             <Archive strokeWidth={1.5} className="h-3 w-3 sm:h-4 sm:w-4 text-hue-purple" />
           </CardHeader>
           <CardContent className="p-2 sm:p-4 pt-0">
@@ -258,7 +258,7 @@ export function StorageTab({ data, loading }: StorageTabProps) {
             // copy rather than a sentence there is none of.
             <div className="text-center py-8 text-muted-foreground">
               <HardDrive strokeWidth={1.5} className="h-8 w-8 mx-auto mb-2 opacity-50" />
-              <p className="text-xs">No storage size information available.</p>
+              <p className="text-xs">Nenhuma informação de tamanho disponível.</p>
             </div>
           )}
         </CardContent>
@@ -278,17 +278,17 @@ export function StorageTab({ data, loading }: StorageTabProps) {
           ) : storage.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <FolderOpen strokeWidth={1.5} className="h-8 w-8 mx-auto mb-2 opacity-50" />
-              <p className="text-xs">No tablespace information available.</p>
+              <p className="text-xs">Nenhuma informação de tablespace disponível.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="text-xs">Name</TableHead>
-                    <TableHead className="text-xs hidden md:table-cell">Location</TableHead>
-                    <TableHead className="text-right text-xs">Size</TableHead>
-                    <TableHead className="text-right text-xs hidden sm:table-cell">Usage</TableHead>
+                    <TableHead className="text-xs">Nome</TableHead>
+                    <TableHead className="text-xs hidden md:table-cell">Localização</TableHead>
+                    <TableHead className="text-right text-xs">Tamanho</TableHead>
+                    <TableHead className="text-right text-xs hidden sm:table-cell">Uso</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -352,15 +352,15 @@ export function StorageTab({ data, loading }: StorageTabProps) {
           ) : tables.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Database strokeWidth={1.5} className="h-8 w-8 mx-auto mb-2 opacity-50" />
-              <p className="text-xs">No table information available.</p>
+              <p className="text-xs">Nenhuma informação de tabela disponível.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="text-xs">Table</TableHead>
-                    <TableHead className="text-right text-xs">Size</TableHead>
+                    <TableHead className="text-xs">Tabela</TableHead>
+                    <TableHead className="text-right text-xs">Tamanho</TableHead>
                     <TableHead className="text-right text-xs hidden sm:table-cell">% of DB</TableHead>
                   </TableRow>
                 </TableHeader>

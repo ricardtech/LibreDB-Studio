@@ -1052,16 +1052,16 @@ export function SchemaDiff({ schema, connection }: SchemaDiffProps) {
       {/* Header */}
       <div className="flex items-center gap-2 px-3 py-2 border-b border-hairline bg-surface flex-wrap">
         <GitCompare strokeWidth={1.5} className="w-3.5 h-3.5 text-hue-rose" />
-        <span className="text-xs font-medium text-fg-tertiary">Schema Diff</span>
+        <span className="text-xs font-medium text-fg-tertiary">Comparação de Esquemas</span>
 
         <div className="h-4 w-px bg-fill-strong" />
 
         {/* Source selector */}
         <div className="flex items-center gap-1">
-          <span className="text-xs text-fg-subtle">Source</span>
+          <span className="text-xs text-fg-subtle">Origem</span>
           <Select value={sourceId} onValueChange={setSourceId}>
             <SelectTrigger className="h-7 w-[180px] text-xs bg-fill border-hairline-strong">
-              <SelectValue placeholder="Select source" />
+              <SelectValue placeholder="Selecionar origem" />
             </SelectTrigger>
             <SelectContent className="bg-overlay border-hairline-strong">
               <SelectItem value="current" className="text-xs">
@@ -1084,7 +1084,7 @@ export function SchemaDiff({ schema, connection }: SchemaDiffProps) {
 
         {/* Target selector */}
         <div className="flex items-center gap-1">
-          <span className="text-xs text-fg-subtle">Target</span>
+          <span className="text-xs text-fg-subtle">Destino</span>
           <Select
             value={targetId}
             onValueChange={(v) => {
@@ -1096,7 +1096,7 @@ export function SchemaDiff({ schema, connection }: SchemaDiffProps) {
             }}
           >
             <SelectTrigger className="h-7 w-[180px] text-xs bg-fill border-hairline-strong">
-              <SelectValue placeholder="Select target" />
+              <SelectValue placeholder="Selecionar destino" />
             </SelectTrigger>
             <SelectContent className="bg-overlay border-hairline-strong">
               <SelectItem value="current" className="text-xs">
@@ -1132,7 +1132,7 @@ export function SchemaDiff({ schema, connection }: SchemaDiffProps) {
               )}
             </SelectContent>
           </Select>
-          {fetchingRemote && <span className="text-xs text-fg-muted animate-pulse">Fetching...</span>}
+          {fetchingRemote && <span className="text-xs text-fg-muted animate-pulse">Buscando...</span>}
         </div>
 
         {/* Which database the current connection is read from (#1791). Shown only where the engine offers a choice. */}
@@ -1309,8 +1309,8 @@ export function SchemaDiff({ schema, connection }: SchemaDiffProps) {
         {!targetId ? (
           <div className="flex-1 flex flex-col items-center justify-center text-fg-subtle gap-3">
             <GitCompare strokeWidth={1.5} className="w-10 h-10 opacity-30" />
-            <p className="text-xs">Select source and target to compare schemas</p>
-            <p className="text-xs text-fg-faint">Take a snapshot first, then compare with the current schema</p>
+            <p className="text-xs">Selecione a origem e o destino para comparar os esquemas</p>
+            <p className="text-xs text-fg-faint">Tire um snapshot primeiro e compare com o esquema atual</p>
 
             {/* Snapshot Timeline */}
             {snapshots.length > 0 && (
@@ -1411,12 +1411,12 @@ export function SchemaDiff({ schema, connection }: SchemaDiffProps) {
           </>
         ) : diff && !diff.hasChanges ? (
           <div className="flex-1 flex items-center justify-center text-fg-subtle gap-2">
-            <span className="text-xs">No differences found between source and target</span>
+            <span className="text-xs">Nenhuma diferença encontrada entre origem e destino</span>
           </div>
         ) : (
           <div className="flex-1 flex items-center justify-center text-fg-subtle gap-2">
             <TriangleAlert strokeWidth={1.5} className="w-3.5 h-3.5" />
-            <span className="text-xs">Cannot compare same schema with itself</span>
+            <span className="text-xs">Não é possível comparar o mesmo esquema consigo mesmo</span>
           </div>
         )}
       </div>
@@ -1445,7 +1445,7 @@ function TableDiffDetail({ diff }: { diff: TableDiff }) {
       {/* Columns */}
       {diff.columns.length > 0 && (
         <div>
-          <h4 className="text-xs text-fg-muted mb-2 font-medium">Columns</h4>
+          <h4 className="text-xs text-fg-muted mb-2 font-medium">Colunas</h4>
           <div className="space-y-1">
             {/* Keyed by the name the row is ABOUT, not by its position: the diff is
                 recomputed whenever either side changes, and the rows come back in a
@@ -1485,7 +1485,7 @@ function TableDiffDetail({ diff }: { diff: TableDiff }) {
       {/* Indexes */}
       {diff.indexes.length > 0 && (
         <div>
-          <h4 className="text-xs text-fg-muted mb-2 font-medium">Indexes</h4>
+          <h4 className="text-xs text-fg-muted mb-2 font-medium">Índices</h4>
           <div className="space-y-1">
             {diff.indexes.map((idx) => (
               <div
@@ -1513,7 +1513,7 @@ function TableDiffDetail({ diff }: { diff: TableDiff }) {
       {/* Foreign Keys */}
       {diff.foreignKeys.length > 0 && (
         <div>
-          <h4 className="text-xs text-fg-muted mb-2 font-medium">Foreign Keys</h4>
+          <h4 className="text-xs text-fg-muted mb-2 font-medium">Chaves Estrangeiras</h4>
           <div className="space-y-1">
             {/* Keyed by the action as well as the column: a foreign key repointed at
                 another table is TWO entries under one column name, because the diff

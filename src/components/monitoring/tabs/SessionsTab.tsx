@@ -95,13 +95,13 @@ export function SessionsTab({ data, loading, onKillSession, isAdmin = true, labe
   const getStateBadge = (state: string) => {
     switch (state) {
       case "active":
-        return <Badge className="bg-hue-green-tint">Active</Badge>;
+        return <Badge className="bg-hue-green-tint">Ativas</Badge>;
       case "idle":
-        return <Badge variant="secondary">Idle</Badge>;
+        return <Badge variant="secondary">Ociosas</Badge>;
       case "idle in transaction":
-        return <Badge className="bg-hue-yellow-tint">Idle in TX</Badge>;
+        return <Badge className="bg-hue-yellow-tint">Ociosas em TX</Badge>;
       case "idle in transaction (aborted)":
-        return <Badge variant="destructive">Aborted TX</Badge>;
+        return <Badge variant="destructive">TX Abortadas</Badge>;
       default:
         return <Badge variant="outline">{state}</Badge>;
     }
@@ -113,7 +113,7 @@ export function SessionsTab({ data, loading, onKillSession, isAdmin = true, labe
       <div className="grid grid-cols-4 gap-2 sm:gap-4">
         <Card className="p-0">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-2 sm:p-4 pb-1 sm:pb-2">
-            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Active</CardTitle>
+            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Ativas</CardTitle>
             <Activity strokeWidth={1.5} className="h-3 w-3 sm:h-4 sm:w-4 text-hue-green" />
           </CardHeader>
           <CardContent className="p-2 sm:p-4 pt-0">
@@ -125,7 +125,7 @@ export function SessionsTab({ data, loading, onKillSession, isAdmin = true, labe
 
         <Card className="p-0">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-2 sm:p-4 pb-1 sm:pb-2">
-            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Idle</CardTitle>
+            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Ociosas</CardTitle>
             <Clock strokeWidth={1.5} className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent className="p-2 sm:p-4 pt-0">
@@ -137,7 +137,7 @@ export function SessionsTab({ data, loading, onKillSession, isAdmin = true, labe
 
         <Card className="p-0">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-2 sm:p-4 pb-1 sm:pb-2">
-            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">In TX</CardTitle>
+            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Em TX</CardTitle>
             <Clock
               className={`h-3 w-3 sm:h-4 sm:w-4 ${idleInTxCount !== "0" && !sessionsUnavailable ? "text-hue-yellow" : "text-muted-foreground"}`}
             />
@@ -151,7 +151,7 @@ export function SessionsTab({ data, loading, onKillSession, isAdmin = true, labe
 
         <Card className="p-0">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-2 sm:p-4 pb-1 sm:pb-2">
-            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Wait</CardTitle>
+            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Espera</CardTitle>
             <Users
               className={`h-3 w-3 sm:h-4 sm:w-4 ${waitingCount !== "0" && !sessionsUnavailable ? "text-hue-orange" : "text-muted-foreground"}`}
             />
@@ -190,12 +190,12 @@ export function SessionsTab({ data, loading, onKillSession, isAdmin = true, labe
                 <TableHeader>
                   <TableRow>
                     <TableHead className="text-xs w-[60px]">PID</TableHead>
-                    <TableHead className="text-xs">User</TableHead>
-                    <TableHead className="text-xs">State</TableHead>
-                    <TableHead className="text-xs hidden md:table-cell">Query</TableHead>
-                    <TableHead className="text-xs">Time</TableHead>
-                    <TableHead className="text-xs hidden lg:table-cell">Wait</TableHead>
-                    <TableHead className="text-right text-xs w-12">Act</TableHead>
+                    <TableHead className="text-xs">Usuário</TableHead>
+                    <TableHead className="text-xs">Estado</TableHead>
+                    <TableHead className="text-xs hidden md:table-cell">Consulta</TableHead>
+                    <TableHead className="text-xs">Tempo</TableHead>
+                    <TableHead className="text-xs hidden lg:table-cell">Espera</TableHead>
+                    <TableHead className="text-right text-xs w-12">Ação</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -279,7 +279,7 @@ export function SessionsTab({ data, loading, onKillSession, isAdmin = true, labe
       <AlertDialog open={!!confirmKill} onOpenChange={() => setConfirmKill(null)}>
         <AlertDialogContent {...confirmKillReturnFocus}>
           <AlertDialogHeader>
-            <AlertDialogTitle>Terminate Session?</AlertDialogTitle>
+            <AlertDialogTitle>Encerrar Sessão?</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to terminate session{" "}
               <span className="font-mono font-medium">{confirmKill?.pid}</span>?
@@ -295,7 +295,7 @@ export function SessionsTab({ data, loading, onKillSession, isAdmin = true, labe
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmKill}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"

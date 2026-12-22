@@ -5,7 +5,7 @@ export default function NotFound() {
     <div className="flex min-h-screen items-center justify-center bg-surface text-fg">
       <div className="max-w-md text-center px-6">
         <div className="text-6xl font-bold text-fg-faint mb-4">404</div>
-        <h1 className="text-xl font-semibold mb-2">Page Not Found</h1>
+        <h1 className="text-xl font-semibold mb-2">Página Não Encontrada</h1>
         <p className="text-fg-tertiary mb-6 text-sm">The page you are looking for does not exist or has been moved.</p>
         <div className="flex gap-3 justify-center">
           <Link

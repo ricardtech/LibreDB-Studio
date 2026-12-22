@@ -112,7 +112,7 @@ export function SavedQueries({ onSelectQuery, connectionType, refreshTrigger }: 
         <div className="relative">
           <Search strokeWidth={1.5} className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-fg-muted" />
           <Input
-            placeholder="Search saved queries..."
+            placeholder="Pesquisar consultas salvas..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-8 h-8 bg-fill border-hairline-strong text-xs focus:ring-brand-tint/20"
@@ -124,7 +124,7 @@ export function SavedQueries({ onSelectQuery, connectionType, refreshTrigger }: 
         {filteredQueries.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center opacity-20 p-8 text-center">
             <Bookmark strokeWidth={1.5} className="w-12 h-12 mb-4" />
-            <p className="text-xs italic">No saved queries found</p>
+            <p className="text-xs italic">Nenhuma consulta salva encontrada</p>
           </div>
         )}
         {filteredQueries.length > 0 && (

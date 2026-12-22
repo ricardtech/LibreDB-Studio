@@ -215,7 +215,7 @@ export function MonitoringDashboard({ isEmbedded = false }: MonitoringDashboardP
               className="h-8 w-8"
               onClick={refresh}
               disabled={loading}
-              title="Refresh now"
+              title="Atualizar agora"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             </Button>
@@ -226,7 +226,7 @@ export function MonitoringDashboard({ isEmbedded = false }: MonitoringDashboardP
         <div className="flex flex-col gap-2 px-3 pb-2 sm:flex-row sm:items-center sm:px-4 sm:pb-3">
           <Select value={selectedConnection?.id || ""} onValueChange={handleConnectionChange}>
             <SelectTrigger className="w-full sm:w-[280px]">
-              <SelectValue placeholder="Select connection">
+              <SelectValue placeholder="Selecionar conexão">
                 {selectedConnection ? (
                   <div className="flex items-center gap-2">
                     <Database strokeWidth={1.5} className="h-4 w-4 flex-shrink-0" />
@@ -249,7 +249,7 @@ export function MonitoringDashboard({ isEmbedded = false }: MonitoringDashboardP
                 </SelectItem>
               ))}
               {allConns.length === 0 && (
-                <div className="px-2 py-1 text-xs text-muted-foreground">No connections available</div>
+                <div className="px-2 py-1 text-xs text-muted-foreground">Nenhuma conexão disponível</div>
               )}
             </SelectContent>
           </Select>
@@ -266,8 +266,8 @@ export function MonitoringDashboard({ isEmbedded = false }: MonitoringDashboardP
       {!selectedConnection ? (
         <div className="flex flex-col items-center justify-center flex-1 gap-4 text-muted-foreground">
           <Database strokeWidth={1.5} className="h-12 w-12" />
-          <h2 className="text-lg font-medium">No Connection Selected</h2>
-          <p className="text-xs">Select a database connection to view monitoring data.</p>
+          <h2 className="text-lg font-medium">Nenhuma Conexão Selecionada</h2>
+          <p className="text-xs">Selecione uma conexão para visualizar os dados de monitoramento.</p>
           <Button variant="outline" onClick={() => router.push("/")}>
             Manage Connections
           </Button>
@@ -275,7 +275,7 @@ export function MonitoringDashboard({ isEmbedded = false }: MonitoringDashboardP
       ) : (catalogsError ?? error) && !data ? (
         <div className="flex flex-col items-center justify-center flex-1 gap-4 text-destructive">
           <Activity strokeWidth={1.5} className="h-12 w-12" />
-          <h2 className="text-lg font-medium">Connection Error</h2>
+          <h2 className="text-lg font-medium">Erro de Conexão</h2>
           <p className="text-xs">{catalogsError ?? error}</p>
           <Button variant="outline" onClick={catalogsError === null ? refresh : retryCatalogs}>
             Try Again

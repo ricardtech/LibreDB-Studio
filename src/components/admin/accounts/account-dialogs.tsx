@@ -160,14 +160,14 @@ function CreateAccountForm({
   return (
     <form onSubmit={(event) => void submit(event)} className="grid gap-6">
       <DialogHeader>
-        <DialogTitle className="text-fg">Add account</DialogTitle>
+        <DialogTitle className="text-fg">Adicionar conta</DialogTitle>
         <DialogDescription className="text-fg-muted">
           A local email and password sign-in. The new account starts with no saved connections.
         </DialogDescription>
       </DialogHeader>
       <FieldGroup className="gap-5">
         <Field>
-          <FieldLabel htmlFor="new-account-email">Email</FieldLabel>
+          <FieldLabel htmlFor="new-account-email">E-mail</FieldLabel>
           <Input
             id="new-account-email"
             type="email"
@@ -180,7 +180,7 @@ function CreateAccountForm({
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="new-account-password">Password</FieldLabel>
+          <FieldLabel htmlFor="new-account-password">Senha</FieldLabel>
           <Input
             id="new-account-password"
             type="password"
@@ -195,14 +195,14 @@ function CreateAccountForm({
           </FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="new-account-role">Role</FieldLabel>
+          <FieldLabel htmlFor="new-account-role">Perfil</FieldLabel>
           <Select value={role} onValueChange={(value) => setRole(value === "admin" ? "admin" : "user")}>
             <SelectTrigger id="new-account-role" className={cn("w-full", INPUT_CLASS)}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="border-hairline-strong bg-raised text-fg-secondary">
-              <SelectItem value="user">User</SelectItem>
-              <SelectItem value="admin">Admin</SelectItem>
+              <SelectItem value="user">Usuário</SelectItem>
+              <SelectItem value="admin">Administrador</SelectItem>
             </SelectContent>
           </Select>
           <FieldDescription className="text-fg-muted">
@@ -277,13 +277,13 @@ function SetPasswordForm({
   return (
     <form onSubmit={(event) => void submit(event)} className="grid gap-6">
       <DialogHeader>
-        <DialogTitle className="text-fg">Set a new password</DialogTitle>
+        <DialogTitle className="text-fg">Definir nova senha</DialogTitle>
         <DialogDescription className="text-fg-muted">
           For <MonoEmail value={account.email} />. {consequence}
         </DialogDescription>
       </DialogHeader>
       <Field>
-        <FieldLabel htmlFor="set-password-value">New password</FieldLabel>
+        <FieldLabel htmlFor="set-password-value">Nova senha</FieldLabel>
         <Input
           id="set-password-value"
           type="password"

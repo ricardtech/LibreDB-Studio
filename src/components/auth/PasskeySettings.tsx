@@ -122,7 +122,7 @@ function PasswordFields({
   return (
     <>
       <Field className="gap-2">
-        <FieldLabel htmlFor={`${prefix}-password`}>Current password</FieldLabel>
+        <FieldLabel htmlFor={`${prefix}-password`}>Senha atual</FieldLabel>
         <Input
           id={`${prefix}-password`}
           type="password"
@@ -134,7 +134,7 @@ function PasswordFields({
       </Field>
       {codeRequired ? (
         <Field className="gap-2">
-          <FieldLabel htmlFor={`${prefix}-code`}>Current code</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-code`}>Código atual</FieldLabel>
           <Input
             id={`${prefix}-code`}
             inputMode="numeric"
@@ -199,7 +199,7 @@ function AddPasskeyForm({ totpEnabled, onDone }: { totpEnabled: boolean; onDone:
   return (
     <form onSubmit={(event) => void submit(event)} className="grid gap-6">
       <DialogHeader>
-        <DialogTitle className="text-fg">Add a passkey</DialogTitle>
+        <DialogTitle className="text-fg">Adicionar chave de acesso (Passkey)</DialogTitle>
         <DialogDescription className="text-fg-muted">
           Your browser or password manager creates it after you confirm your password.
         </DialogDescription>
@@ -269,7 +269,7 @@ function RenamePasskeyForm({ passkey, onDone }: { passkey: PublicPasskey; onDone
   return (
     <form onSubmit={(event) => void submit(event)} className="grid gap-6">
       <DialogHeader>
-        <DialogTitle className="text-fg">Rename passkey</DialogTitle>
+        <DialogTitle className="text-fg">Renomear chave de acesso</DialogTitle>
         <DialogDescription className="text-fg-muted">A name that tells your devices apart.</DialogDescription>
       </DialogHeader>
       <Field className="gap-2">
@@ -472,7 +472,7 @@ export function PasskeySettings({ reloadSignal, onChange }: { reloadSignal: numb
   if (view.kind === "loading") {
     body = (
       <div className="space-y-3" aria-busy="true">
-        <span className="sr-only">Loading passkeys</span>
+        <span className="sr-only">Carregando chaves de acesso</span>
         <Skeleton className="h-4 w-2/3 bg-fill-strong" />
         <Skeleton className="h-9 w-full max-w-sm bg-fill-strong" />
       </div>

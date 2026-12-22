@@ -518,9 +518,9 @@ export function ResultsGrid({
 
     return (
       <ContextMenuContent>
-        {field !== null && <ContextMenuItem onClick={() => copyCell(row, rowIndex, field)}>Copy Cell</ContextMenuItem>}
+        {field !== null && <ContextMenuItem onClick={() => copyCell(row, rowIndex, field)}>Copiar Célula</ContextMenuItem>}
         {selectionItems}
-        <ContextMenuItem onClick={() => copyRow(row, rowIndex)}>Copy Row as JSON</ContextMenuItem>
+        <ContextMenuItem onClick={() => copyRow(row, rowIndex)}>Copiar Linha como JSON</ContextMenuItem>
       </ContextMenuContent>
     );
   };
@@ -731,7 +731,7 @@ export function ResultsGrid({
                 </span>
               )}
               {isSensitive && (
-                <span title="Masked column">
+                <span title="Coluna mascarada">
                   <Lock strokeWidth={1.5} className="w-3 h-3 text-hue-purple shrink-0" />
                 </span>
               )}
@@ -889,7 +889,7 @@ export function ResultsGrid({
                     e.stopPropagation();
                     revealCell(cellKey);
                   }}
-                  title="Reveal value (10s)"
+                  title="Revelar valor (10s)"
                 >
                   <Eye className="w-3 h-3 text-hue-purple" />
                 </button>
@@ -1283,7 +1283,7 @@ export function ResultsGrid({
     selectedCellCount > 0 ? (
       <>
         {selectedCellCount > 1 && (
-          <ContextMenuItem onClick={() => copySelection(false)}>Copy Selection</ContextMenuItem>
+          <ContextMenuItem onClick={() => copySelection(false)}>Copiar Seleção</ContextMenuItem>
         )}
         <ContextMenuItem onClick={() => copySelection(true)}>
           {selectedCellCount > 1 ? "Copy Selection with Headers" : "Copy with Headers"}

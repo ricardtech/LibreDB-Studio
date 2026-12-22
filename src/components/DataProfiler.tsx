@@ -331,7 +331,7 @@ export function DataProfiler({
           <div className="relative z-10 shrink-0 flex items-center justify-between gap-2 px-5 py-3 border-b border-hairline">
             <div className="flex min-w-0 items-center gap-2">
               <ChartColumn strokeWidth={1.5} className="w-3.5 h-3.5 shrink-0 text-hue-cyan" />
-              <span className="text-xs font-medium text-fg shrink-0">Data Profiler</span>
+              <span className="text-xs font-medium text-fg shrink-0">Perfilador de Dados</span>
               <span className="text-xs text-fg-muted font-mono truncate">{tableName}</span>
             </div>
 
@@ -361,7 +361,7 @@ export function DataProfiler({
 
               <button
                 onClick={onClose}
-                aria-label="Close data profiler"
+                aria-label="Fechar perfilador de dados"
                 className="shrink-0 p-1 rounded hover:bg-fill text-fg-muted"
               >
                 <X strokeWidth={1.5} className="w-3.5 h-3.5" />
@@ -390,11 +390,11 @@ export function DataProfiler({
                 {/* Summary Stats */}
                 <div className="grid grid-cols-3 gap-3">
                   <div className="bg-surface rounded-lg p-3 border border-hairline">
-                    <p className="text-xs font-medium text-fg-muted">Total Rows</p>
+                    <p className="text-xs font-medium text-fg-muted">Total de Linhas</p>
                     <p className="text-xs font-medium text-fg mt-1">{profile.totalRows.toLocaleString()}</p>
                   </div>
                   <div className="bg-surface rounded-lg p-3 border border-hairline">
-                    <p className="text-xs font-medium text-fg-muted">Columns</p>
+                    <p className="text-xs font-medium text-fg-muted">Colunas</p>
                     <p className="text-xs font-medium text-fg mt-1">
                       {omitted.length > 0
                         ? `${profile.columns.length} of ${profile.columns.length + omitted.length}`
@@ -415,7 +415,7 @@ export function DataProfiler({
 
                 {/* Column Profiles */}
                 <div className="space-y-2">
-                  <h3 className="text-xs font-medium text-fg-tertiary">Column Profiles</h3>
+                  <h3 className="text-xs font-medium text-fg-tertiary">Perfis das Colunas</h3>
                   {profile.columns.map((col) => (
                     <div key={col.name} className="bg-surface rounded-lg p-3 border border-hairline">
                       <div className="flex items-center justify-between mb-2">
@@ -540,7 +540,7 @@ export function DataProfiler({
                   <div className="bg-hue-cyan-tint/5 border border-hue-cyan-tint/10 rounded-lg p-4">
                     <div className="flex items-center gap-2 mb-2">
                       <Sparkles strokeWidth={1.5} className="w-3.5 h-3.5 text-hue-cyan" />
-                      <span className="text-xs font-medium text-hue-cyan">AI Analysis</span>
+                      <span className="text-xs font-medium text-hue-cyan">Análise com IA</span>
                       {isAiLoading && <LoaderCircle strokeWidth={1.5} className="w-3 h-3 animate-spin text-hue-cyan" />}
                     </div>
                     {aiSummary && (

@@ -78,7 +78,7 @@ function MetricTrendCard({
       </CardHeader>
       <CardContent className="p-2 sm:p-3 pt-0">
         {data.length === 0 ? (
-          <p className="text-xs sm:text-xs text-muted-foreground">Not measured</p>
+          <p className="text-xs sm:text-xs text-muted-foreground">Não medido</p>
         ) : (
           <MetricChart data={data} color={color} title={title} unit={unit} />
         )}
@@ -167,7 +167,7 @@ export function PerformanceTab({ data, loading, history = [] }: PerformanceTabPr
         {/* Cache Hit Ratio */}
         <Card className={`p-0 border-2 transition-colors ${getThresholdColor(cacheThreshold)}`}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-2 sm:p-4 pb-1 sm:pb-2">
-            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Cache Hit</CardTitle>
+            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Acerto de Cache</CardTitle>
             <Activity
               strokeWidth={1.5}
               className={`h-3 w-3 sm:h-4 sm:w-4 ${cacheStatus?.color ?? "text-muted-foreground"}`}
@@ -181,7 +181,7 @@ export function PerformanceTab({ data, loading, history = [] }: PerformanceTabPr
                     {CACHE_HIT_RATIO_UNAVAILABLE}
                   </span>
                 </div>
-                <p className="text-xs sm:text-xs text-muted-foreground mt-1 sm:mt-3">Not measured</p>
+                <p className="text-xs sm:text-xs text-muted-foreground mt-1 sm:mt-3">Não medido</p>
               </>
             ) : (
               <>
@@ -213,7 +213,7 @@ export function PerformanceTab({ data, loading, history = [] }: PerformanceTabPr
                 <div className="flex items-end gap-1">
                   <span className="text-lg sm:text-3xl font-medium text-muted-foreground">{METRIC_UNAVAILABLE}</span>
                 </div>
-                <p className="text-xs sm:text-xs text-muted-foreground mt-1 sm:mt-3">Not measured</p>
+                <p className="text-xs sm:text-xs text-muted-foreground mt-1 sm:mt-3">Não medido</p>
               </>
             ) : (
               <>
@@ -245,7 +245,7 @@ export function PerformanceTab({ data, loading, history = [] }: PerformanceTabPr
                 <div className="flex items-end gap-1">
                   <span className="text-lg sm:text-3xl font-medium text-muted-foreground">{METRIC_UNAVAILABLE}</span>
                 </div>
-                <p className="text-xs sm:text-xs text-muted-foreground mt-1 sm:mt-3">Not measured</p>
+                <p className="text-xs sm:text-xs text-muted-foreground mt-1 sm:mt-3">Não medido</p>
               </>
             ) : (
               <>
@@ -267,7 +267,7 @@ export function PerformanceTab({ data, loading, history = [] }: PerformanceTabPr
       {/* Trend Charts */}
       {history.length >= 2 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4">
-          <MetricTrendCard heading="Cache Hit Trend" title="Cache Hit" data={cacheHistory} color="#22c55e" unit="%" />
+          <MetricTrendCard heading="Tendência de Acerto de Cache" title="Acerto de Cache" data={cacheHistory} color="#22c55e" unit="%" />
           <MetricTrendCard
             heading="Buffer Pool Trend"
             title="Buffer Pool"
@@ -275,7 +275,7 @@ export function PerformanceTab({ data, loading, history = [] }: PerformanceTabPr
             color="#3b82f6"
             unit="%"
           />
-          <MetricTrendCard heading="Deadlock Trend" title="Deadlocks" data={deadlockHistory} color="#ef4444" />
+          <MetricTrendCard heading="Tendência de Deadlocks" title="Deadlocks" data={deadlockHistory} color="#ef4444" />
         </div>
       )}
 
@@ -291,7 +291,7 @@ export function PerformanceTab({ data, loading, history = [] }: PerformanceTabPr
           </CardHeader>
           <CardContent className="p-3 sm:p-4 pt-0 space-y-2 sm:space-y-4">
             <div className="p-2 sm:p-4 bg-muted/30 rounded-lg">
-              <p className="text-xs sm:text-xs text-muted-foreground">Write & Sync</p>
+              <p className="text-xs sm:text-xs text-muted-foreground">Escrita & Sincronização</p>
               <p className="text-xs sm:text-lg font-mono mt-1 truncate">{performance?.checkpointWriteTime || "N/A"}</p>
             </div>
             <p className="text-xs sm:text-xs text-muted-foreground hidden sm:block">
@@ -318,7 +318,7 @@ export function PerformanceTab({ data, loading, history = [] }: PerformanceTabPr
                   className="h-3 w-3 sm:h-4 sm:w-4 text-hue-yellow mt-0.5 flex-shrink-0"
                 />
                 <div>
-                  <p className="text-xs sm:text-xs font-medium">Low Cache Hit</p>
+                  <p className="text-xs sm:text-xs font-medium">Baixo Acerto de Cache</p>
                   <p className="text-xs sm:text-xs text-muted-foreground hidden sm:block">
                     {performance?.cacheHitAdvice ?? "The working set does not fit in the engine's cache"}
                   </p>
@@ -330,14 +330,14 @@ export function PerformanceTab({ data, loading, history = [] }: PerformanceTabPr
                 <TriangleAlert strokeWidth={1.5} className="h-3 w-3 sm:h-4 sm:w-4 text-danger mt-0.5 flex-shrink-0" />
                 <div>
                   <p className="text-xs sm:text-xs font-medium">Deadlocks</p>
-                  <p className="text-xs sm:text-xs text-muted-foreground hidden sm:block">Review lock ordering</p>
+                  <p className="text-xs sm:text-xs text-muted-foreground hidden sm:block">Revisar ordem de bloqueios</p>
                 </div>
               </div>
             )}
             {cacheHitRatio !== undefined && cacheHitRatio >= 90 && !performance?.deadlocks && (
               <div className="flex items-center gap-2 p-2 bg-hue-green-tint/10 rounded-md">
                 <Activity strokeWidth={1.5} className="h-3 w-3 sm:h-4 sm:w-4 text-hue-green flex-shrink-0" />
-                <p className="text-xs sm:text-xs">Performing well!</p>
+                <p className="text-xs sm:text-xs">Desempenho ótimo!</p>
               </div>
             )}
           </CardContent>

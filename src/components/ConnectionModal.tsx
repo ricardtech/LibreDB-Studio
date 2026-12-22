@@ -458,7 +458,7 @@ export function ConnectionModal({
                   aria-describedby="readOnly-hint"
                   className="rounded border-edge bg-panel"
                 />
-                <span className="text-xs font-medium text-fg-muted">Read-only</span>
+                <span className="text-xs font-medium text-fg-muted">Somente leitura</span>
               </label>
               <p id="readOnly-hint" className="text-xs text-fg-muted">
                 {readOnlyHint(uiConfig)}
@@ -468,7 +468,7 @@ export function ConnectionModal({
 
           {/* Environment Selector */}
           <div className="space-y-2">
-            <Label className="text-xs font-medium text-fg-muted">Environment</Label>
+            <Label className="text-xs font-medium text-fg-muted">Ambiente</Label>
             <div className="flex flex-wrap items-center gap-2">
               {(Object.keys(ENVIRONMENT_COLORS) as ConnectionEnvironment[]).map((env) => (
                 <button
@@ -781,7 +781,7 @@ export function ConnectionModal({
                 className="flex items-center gap-2 w-full px-3 py-2 rounded-lg border border-hairline hover:border-hairline-strong bg-panel text-xs font-medium text-fg-tertiary hover:text-fg transition-all"
               >
                 <Settings2 strokeWidth={1.5} className="w-3.5 h-3.5 text-hue-orange" />
-                <span>Advanced</span>
+                <span>Avançado</span>
                 {layout.advanced.some((field) => fieldValues[field] !== "") && (
                   <span className="ml-1 px-1.5 py-0.5 rounded text-[0.625rem] bg-hue-orange-tint/10 text-hue-orange border border-hue-orange-tint/20">
                     SET
@@ -836,7 +836,7 @@ export function ConnectionModal({
                       >
                         <div className="p-3 rounded-lg border border-hue-emerald-tint/10 bg-hue-emerald-tint/5 space-y-3">
                           <div className="space-y-2">
-                            <Label className="text-xs font-medium text-fg-muted">SSL Mode</Label>
+                            <Label className="text-xs font-medium text-fg-muted">Modo SSL</Label>
                             <div className="flex flex-wrap gap-1.5">
                               {(["disable", "require", "verify-system", "verify-ca", "verify-full"] as SSLMode[]).map(
                                 (mode) => (
@@ -863,7 +863,7 @@ export function ConnectionModal({
                           {sslMode !== "disable" && (
                             <div className="space-y-3">
                               <div className="space-y-1.5">
-                                <Label className="text-xs font-medium text-fg-muted">CA Certificate (PEM)</Label>
+                                <Label className="text-xs font-medium text-fg-muted">Certificado CA (PEM)</Label>
                                 <textarea
                                   value={caCert}
                                   onChange={(e) => setCaCert(e.target.value)}
@@ -962,7 +962,7 @@ export function ConnectionModal({
                     className="flex items-center gap-2 w-full px-3 py-2 rounded-lg border border-hairline hover:border-hairline-strong bg-panel text-xs font-medium text-fg-tertiary hover:text-fg transition-all"
                   >
                     <Terminal strokeWidth={1.5} className="w-3.5 h-3.5 text-hue-purple" />
-                    <span>SSH Tunnel</span>
+                    <span>Túnel SSH</span>
                     {sshEnabled && (
                       <span className="ml-1 px-1.5 py-0.5 rounded text-[0.625rem] bg-hue-purple-tint/10 text-hue-purple border border-hue-purple-tint/20">
                         ON
@@ -986,13 +986,13 @@ export function ConnectionModal({
                               onChange={(e) => setSSHEnabled(e.target.checked)}
                               className="rounded border-edge bg-panel"
                             />
-                            <span className="text-xs font-medium text-fg-secondary">Enable SSH Tunnel</span>
+                            <span className="text-xs font-medium text-fg-secondary">Ativar Túnel SSH</span>
                           </label>
                           {sshEnabled && (
                             <div className="space-y-3">
                               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                                 <div className="md:col-span-3 space-y-1.5">
-                                  <Label className="text-xs font-medium text-fg-muted">SSH Host</Label>
+                                  <Label className="text-xs font-medium text-fg-muted">Host SSH</Label>
                                   <Input
                                     value={sshHost}
                                     onChange={(e) => setSSHHost(e.target.value)}
@@ -1002,7 +1002,7 @@ export function ConnectionModal({
                                   />
                                 </div>
                                 <div className="space-y-1.5">
-                                  <Label className="text-xs font-medium text-fg-muted">Port</Label>
+                                  <Label className="text-xs font-medium text-fg-muted">Porta</Label>
                                   <Input
                                     value={sshPort}
                                     onChange={(e) => setSSHPort(e.target.value)}
@@ -1012,7 +1012,7 @@ export function ConnectionModal({
                                 </div>
                               </div>
                               <div className="space-y-1.5">
-                                <Label className="text-xs font-medium text-fg-muted">Username</Label>
+                                <Label className="text-xs font-medium text-fg-muted">Usuário</Label>
                                 <Input
                                   value={sshUsername}
                                   onChange={(e) => setSSHUsername(e.target.value)}
@@ -1022,7 +1022,7 @@ export function ConnectionModal({
                                 />
                               </div>
                               <div className="space-y-2">
-                                <Label className="text-xs font-medium text-fg-muted">Auth Method</Label>
+                                <Label className="text-xs font-medium text-fg-muted">Método de Autenticação</Label>
                                 <div className="flex gap-2">
                                   <button
                                     type="button"
@@ -1052,7 +1052,7 @@ export function ConnectionModal({
                               </div>
                               {sshAuthMethod === "password" ? (
                                 <div className="space-y-1.5">
-                                  <Label className="text-xs font-medium text-fg-muted">SSH Password</Label>
+                                  <Label className="text-xs font-medium text-fg-muted">Senha SSH</Label>
                                   <Input
                                     type="password"
                                     value={sshPassword}
@@ -1068,7 +1068,7 @@ export function ConnectionModal({
                               ) : (
                                 <div className="space-y-3">
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs font-medium text-fg-muted">Private Key (PEM)</Label>
+                                    <Label className="text-xs font-medium text-fg-muted">Chave Privada (PEM)</Label>
                                     <textarea
                                       value={sshPrivateKey}
                                       onChange={(e) => setSSHPrivateKey(e.target.value)}
@@ -1082,7 +1082,7 @@ export function ConnectionModal({
                                     />
                                   </div>
                                   <div className="space-y-1.5">
-                                    <Label className="text-xs font-medium text-fg-muted">Passphrase (optional)</Label>
+                                    <Label className="text-xs font-medium text-fg-muted">Frase secreta (opcional)</Label>
                                     <Input
                                       type="password"
                                       value={sshPassphrase}
@@ -1256,7 +1256,7 @@ export function ConnectionModal({
         <DrawerContent className="max-h-[95dvh] bg-surface border-hairline text-fg p-0 flex flex-col">
           <DrawerHeader className="sr-only">
             <DrawerTitle>{isEditMode ? "Edit Connection" : "New Connection"}</DrawerTitle>
-            <DrawerDescription>Configure database connection parameters.</DrawerDescription>
+            <DrawerDescription>Configure os parâmetros de conexão com o banco de dados.</DrawerDescription>
           </DrawerHeader>
           {formContent}
         </DrawerContent>
@@ -1271,7 +1271,7 @@ export function ConnectionModal({
         showCloseButton={false}
       >
         <DialogTitle className="sr-only">{isEditMode ? "Edit Connection" : "New Connection"}</DialogTitle>
-        <DialogDescription className="sr-only">Configure database connection parameters.</DialogDescription>
+        <DialogDescription className="sr-only">Configure os parâmetros de conexão com o banco de dados.</DialogDescription>
         {formContent}
       </DialogContent>
     </Dialog>

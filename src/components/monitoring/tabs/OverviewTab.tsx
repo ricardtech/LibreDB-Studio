@@ -129,7 +129,7 @@ export function OverviewTab({ data, loading, history = [] }: OverviewTabProps) {
         {/* Active Connections */}
         <Card className={`p-0 border-2 transition-colors ${getThresholdColor(connThreshold)}`}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 sm:p-4 pb-1 sm:pb-2">
-            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Connections</CardTitle>
+            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Conexões</CardTitle>
             <Zap strokeWidth={1.5} className="h-3 w-3 sm:h-4 sm:w-4 text-hue-yellow" />
           </CardHeader>
           <CardContent className="p-3 sm:p-4 pt-0">
@@ -142,9 +142,9 @@ export function OverviewTab({ data, loading, history = [] }: OverviewTabProps) {
               )}
             </div>
             {activeConnections === undefined ? (
-              <p className="text-xs sm:text-xs text-muted-foreground mt-1">not published</p>
+              <p className="text-xs sm:text-xs text-muted-foreground mt-1">não publicado</p>
             ) : connectionPercent === null ? (
-              <p className="text-xs sm:text-xs text-muted-foreground mt-1">no limit published</p>
+              <p className="text-xs sm:text-xs text-muted-foreground mt-1">sem limite publicado</p>
             ) : (
               <>
                 <Progress value={connectionPercent} className="h-1 mt-1 sm:mt-2" />
@@ -157,7 +157,7 @@ export function OverviewTab({ data, loading, history = [] }: OverviewTabProps) {
         {/* Database Size */}
         <Card className="p-0">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 sm:p-4 pb-1 sm:pb-2">
-            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">DB Size</CardTitle>
+            <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Tamanho do Banco</CardTitle>
             <Database strokeWidth={1.5} className="h-3 w-3 sm:h-4 sm:w-4 text-hue-blue" />
           </CardHeader>
           <CardContent className="p-3 sm:p-4 pt-0">

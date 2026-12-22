@@ -564,8 +564,8 @@ export function DataImportModal({
                 className="w-full border-2 border-dashed border-hairline-strong rounded-xl p-12 text-center cursor-pointer hover:border-brand-tint/30 hover:bg-brand-tint/5 transition-all"
               >
                 <Upload strokeWidth={1.5} className="w-10 h-10 text-fg-subtle mx-auto mb-4" />
-                <p className="text-xs text-fg-tertiary mb-1">Drop a file here or click to browse</p>
-                <p className="text-xs text-fg-subtle">Supports CSV and JSON files</p>
+                <p className="text-xs text-fg-tertiary mb-1">Arraste um arquivo aqui ou clique para selecionar</p>
+                <p className="text-xs text-fg-subtle">Suporta arquivos CSV e JSON</p>
                 <div className="flex items-center justify-center gap-4 mt-4">
                   <div className="flex items-center gap-1.5 text-fg-muted">
                     <FileSpreadsheet strokeWidth={1.5} className="w-3.5 h-3.5" />
@@ -634,7 +634,7 @@ export function DataImportModal({
                       onChange={(e) => updateCsvPreview(e.target.checked, csvDelimiter)}
                       className="rounded border-edge bg-panel"
                     />
-                    <span className="text-xs text-fg-secondary">First row is header</span>
+                    <span className="text-xs text-fg-secondary">Primeira linha é cabeçalho</span>
                   </label>
                   <label className="flex items-center gap-2 text-xs text-fg-secondary">
                     CSV delimiter
@@ -648,8 +648,8 @@ export function DataImportModal({
                       }}
                       className="rounded border border-edge bg-panel px-2 py-1 text-fg"
                     >
-                      <option value=",">Comma (,)</option>
-                      <option value=";">Semicolon (;)</option>
+                      <option value=",">Vírgula (,)</option>
+                      <option value=";">Ponto e vírgula (;)</option>
                       <option value={"\t"}>Tab</option>
                     </select>
                   </label>
@@ -710,7 +710,7 @@ export function DataImportModal({
             <div className="p-4 space-y-4">
               {/* Target Table */}
               <div className="space-y-2">
-                <span className="text-xs text-fg-tertiary font-medium">Target Table</span>
+                <span className="text-xs text-fg-tertiary font-medium">Tabela de Destino</span>
                 <div className="flex items-center gap-2">
                   <button
                     className={cn(
@@ -780,12 +780,12 @@ export function DataImportModal({
 
               {/* Column Mapping */}
               <div className="space-y-2">
-                <span className="text-xs text-fg-tertiary font-medium">Column Mapping</span>
+                <span className="text-xs text-fg-tertiary font-medium">Mapeamento de Colunas</span>
                 <div className="border border-hairline rounded-lg overflow-hidden">
                   <div className="bg-raised grid grid-cols-[1fr,auto,1fr] gap-2 px-3 py-1.5 text-xs text-fg-muted border-b border-hairline">
-                    <span>Source Column</span>
+                    <span>Coluna de Origem</span>
                     <span></span>
-                    <span>Target Column</span>
+                    <span>Coluna de Destino</span>
                   </div>
                   <div className="max-h-40 overflow-auto">
                     {parsedData.headers.map((header) => (
@@ -834,7 +834,7 @@ export function DataImportModal({
             <div className="p-4 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium">Ready to Import</p>
+                  <p className="text-xs font-medium">Pronto para Importar</p>
                   <p className="text-xs text-fg-muted mt-0.5">
                     {parsedData?.totalRows} rows into{" "}
                     {createNewTable ? newTableName || "imported_data" : objectPathLabel(selectedTarget?.path ?? [])}

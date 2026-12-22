@@ -89,7 +89,7 @@ export function McpSettings() {
   }
 
   if (loaded.kind === "loading")
-    return <main className="p-6 text-sm text-fg-secondary">Reading the MCP status...</main>;
+    return <main className="p-6 text-sm text-fg-secondary">Lendo status do MCP...</main>;
   if (loaded.kind === "failed") {
     return (
       <main className="p-6 text-sm text-fg-secondary">

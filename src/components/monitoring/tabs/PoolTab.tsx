@@ -127,7 +127,7 @@ export function PoolTab({ connection, catalog }: PoolTabProps) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Server strokeWidth={1.5} className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
-          <h2 className="text-xs sm:text-base font-medium">Connection Pool</h2>
+          <h2 className="text-xs sm:text-base font-medium">Pool de Conexões</h2>
         </div>
         <Button
           variant="ghost"
@@ -178,7 +178,7 @@ function PoolStatsGrid({ measured, usagePercent }: Readonly<{ measured: PoolStat
 
       <Card className="p-0">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 sm:p-4 pb-1 sm:pb-2">
-          <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Active</CardTitle>
+          <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Ativas</CardTitle>
           <Activity strokeWidth={1.5} className="h-3 w-3 sm:h-4 sm:w-4 text-hue-green" />
         </CardHeader>
         <CardContent className="p-3 sm:p-4 pt-0">
@@ -194,18 +194,18 @@ function PoolStatsGrid({ measured, usagePercent }: Readonly<{ measured: PoolStat
 
       <Card className="p-0">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 sm:p-4 pb-1 sm:pb-2">
-          <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Idle</CardTitle>
+          <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Ociosas</CardTitle>
           <Clock strokeWidth={1.5} className="h-3 w-3 sm:h-4 sm:w-4 text-hue-yellow" />
         </CardHeader>
         <CardContent className="p-3 sm:p-4 pt-0">
           <div className="text-lg sm:text-2xl font-medium">{measured !== null ? measured.idle : "N/A"}</div>
-          {measured !== null && <p className="text-xs sm:text-xs text-muted-foreground mt-1">Available</p>}
+          {measured !== null && <p className="text-xs sm:text-xs text-muted-foreground mt-1">Disponíveis</p>}
         </CardContent>
       </Card>
 
       <Card className="p-0">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 sm:p-4 pb-1 sm:pb-2">
-          <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Waiting</CardTitle>
+          <CardTitle className="text-xs sm:text-xs font-medium text-muted-foreground">Aguardando</CardTitle>
           {measured !== null && (
             <Badge variant={measured.waiting ? "destructive" : "secondary"} className="text-xs">
               {measured.waiting}

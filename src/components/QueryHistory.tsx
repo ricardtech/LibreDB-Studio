@@ -116,8 +116,8 @@ export function QueryHistory({ onSelectQuery, activeConnectionId, refreshTrigger
               <HistoryIcon strokeWidth={1.5} className="w-3.5 h-3.5 text-hue-emerald" />
             </div>
             <div>
-              <h3 className="text-xs font-medium text-fg flex items-center gap-2">Query History</h3>
-              <p className="text-xs text-fg-muted font-medium">Showing {filteredHistory.length} executions</p>
+              <h3 className="text-xs font-medium text-fg flex items-center gap-2">Histórico de Consultas</h3>
+              <p className="text-xs text-fg-muted font-medium">Exibindo {filteredHistory.length} execuções</p>
             </div>
           </div>
 
@@ -134,10 +134,10 @@ export function QueryHistory({ onSelectQuery, activeConnectionId, refreshTrigger
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="bg-raised border-hairline-strong text-fg-secondary">
                 <DropdownMenuItem onClick={() => exportHistory("csv")} className="text-xs cursor-pointer">
-                  <span>Export as CSV</span>
+                  <span>Exportar como CSV</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => exportHistory("json")} className="text-xs cursor-pointer">
-                  <span>Export as JSON</span>
+                  <span>Exportar como JSON</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -148,7 +148,7 @@ export function QueryHistory({ onSelectQuery, activeConnectionId, refreshTrigger
               onClick={handleClearHistory}
               className="h-8 text-xs font-medium text-danger/70 hover:text-danger hover:bg-danger/10"
             >
-              <Trash2 strokeWidth={1.5} className="w-3 h-3 mr-2" /> Clear
+              <Trash2 strokeWidth={1.5} className="w-3 h-3 mr-2" /> Limpar
             </Button>
           </div>
         </div>
@@ -157,7 +157,7 @@ export function QueryHistory({ onSelectQuery, activeConnectionId, refreshTrigger
           <div className="relative flex-1 min-w-[240px]">
             <Search strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 w-3 h-3 text-fg-muted" />
             <Input
-              placeholder="Search by query, connection or tab..."
+              placeholder="Pesquisar por consulta, conexão ou aba..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9 h-9 bg-fill border-hairline-strong text-xs focus:ring-hue-emerald-tint/20 rounded-lg"
@@ -165,8 +165,8 @@ export function QueryHistory({ onSelectQuery, activeConnectionId, refreshTrigger
             {search && (
               <button
                 onClick={() => setSearch("")}
-                aria-label="Clear search"
-                title="Clear search"
+                aria-label="Limpar busca"
+                title="Limpar busca"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-muted hover:text-fg-bright"
               >
                 <X strokeWidth={1.5} className="w-3 h-3" />
@@ -195,7 +195,7 @@ export function QueryHistory({ onSelectQuery, activeConnectionId, refreshTrigger
                   : "text-fg-muted hover:text-fg-secondary",
               )}
             >
-              <span>All Connections</span>
+              <span>Todas as Conexões</span>
             </button>
           </div>
 
@@ -220,8 +220,8 @@ export function QueryHistory({ onSelectQuery, activeConnectionId, refreshTrigger
         {filteredHistory.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center opacity-20 p-8 text-center">
             <HistoryIcon strokeWidth={1.5} className="w-16 h-16 mb-4 text-fg-subtle" />
-            <p className="text-xs font-medium">No history items found</p>
-            <p className="text-xs text-fg-muted mt-1">Run some queries to see them here</p>
+            <p className="text-xs font-medium">Nenhum histórico encontrado</p>
+            <p className="text-xs text-fg-muted mt-1">Execute algumas consultas para vê-las aqui</p>
           </div>
         )}
         {filteredHistory.length > 0 && (
@@ -235,7 +235,7 @@ export function QueryHistory({ onSelectQuery, activeConnectionId, refreshTrigger
                     onClick={() => handleSort("executedAt")}
                   >
                     <div className="flex items-center gap-2">
-                      <span>Executed At</span>
+                      <span>Executado em</span>
                       <ArrowUpDown
                         className={cn(
                           "w-3 h-3 transition-opacity",
@@ -247,13 +247,13 @@ export function QueryHistory({ onSelectQuery, activeConnectionId, refreshTrigger
                     </div>
                   </th>
                   <th className="px-4 py-3">Source</th>
-                  <th className="px-4 py-3">SQL Query</th>
+                  <th className="px-4 py-3">Consulta SQL</th>
                   <th
                     className="px-4 py-3 cursor-pointer hover:text-fg-secondary transition-colors group"
                     onClick={() => handleSort("executionTime")}
                   >
                     <div className="flex items-center gap-2">
-                      <span>Duration</span>
+                      <span>Duração</span>
                       <ArrowUpDown
                         className={cn(
                           "w-3 h-3 transition-opacity",
@@ -269,7 +269,7 @@ export function QueryHistory({ onSelectQuery, activeConnectionId, refreshTrigger
                     onClick={() => handleSort("rowCount")}
                   >
                     <div className="flex items-center gap-2">
-                      <span>Rows</span>
+                      <span>Linhas</span>
                       <ArrowUpDown
                         className={cn(
                           "w-3 h-3 transition-opacity",
@@ -281,7 +281,7 @@ export function QueryHistory({ onSelectQuery, activeConnectionId, refreshTrigger
                     </div>
                   </th>
                   <th className="px-4 py-3 w-20">
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">Ações</span>
                   </th>
                 </tr>
               </thead>

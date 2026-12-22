@@ -379,7 +379,7 @@ function SchemaDiagramInner({ schema, onClose, capabilities }: SchemaDiagramProp
     return (
       <div className="absolute inset-0 z-50 bg-canvas flex flex-col items-center justify-center">
         <LoaderCircle strokeWidth={1.5} className="w-8 h-8 text-brand animate-spin mb-4" />
-        <p className="text-fg-muted text-xs">Generating ERD Diagram...</p>
+        <p className="text-fg-muted text-xs">Gerando Diagrama ERD...</p>
       </div>
     );
   }

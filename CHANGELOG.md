@@ -6,6 +6,15 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [3.0.3] - 22/12/2026
+
+### Traduzido (100% `pt-BR` em Todas as Páginas e Componentes — 32 Arquivos, 229 Traduções)
+- **Painel Administrativo & Monitoramento:** Traduzidos integralmente `admin/tabs/{OverviewTab,OperationsTab,AccountsTab}.tsx`, `admin/accounts/{accounts-table,account-dialogs}.tsx`, `monitoring/MonitoringDashboard.tsx` e `monitoring/tabs/{OverviewTab,PerformanceTab,SessionsTab,StorageTab,TablesTab,QueriesTab,PoolTab}.tsx`.
+- **Editor, Modais & Segurança:** Traduzidos `QueryHistory.tsx`, `SavedQueries.tsx`, `DataImportModal.tsx`, `CommandPalette.tsx`, `VisualExplain.tsx`, `SchemaDiff.tsx`, `DataCharts.tsx`, `ConnectionModal.tsx`, `CreateTableModal.tsx`, `DatabaseDocs.tsx`, `DataProfiler.tsx`, `ResultsGrid.tsx`, `PasskeySettings.tsx`, `AuthenticatorSettings.tsx`, `McpSettings.tsx`, `SchemaDiagram.tsx`, `SchemaExplorer.tsx`, `GraphView.tsx`, `app/global-error.tsx` e `app/not-found.tsx`.
+
+### 📊 Métricas de Código (`backend_rust/`)
+- **Total (`backend_rust/`)**: **2.972 linhas** de código em **6 arquivos-fonte** (`6` `.rs`).
+
 ## [3.0.2] - 22/12/2026
 
 ### Corrigido (Rotas Admin, Inventário de Objetos, Monitoramento Real & Tradução `pt-BR`)

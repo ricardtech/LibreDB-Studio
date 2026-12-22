@@ -16,7 +16,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         }}
       >
         <div style={{ textAlign: "center", maxWidth: 480, padding: 24 }}>
-          <h1 style={{ fontSize: 24, fontWeight: 600, marginBottom: 8 }}>Something went wrong</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 600, marginBottom: 8 }}>Algo deu errado</h1>
           <p style={{ color: "#a1a1aa", marginBottom: 24 }}>
             An unexpected error occurred. Please try refreshing the page.
           </p>

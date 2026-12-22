@@ -193,7 +193,7 @@ export function AuthenticatorSettings({ onChange }: { onChange?: () => void } = 
   if (view.kind === "loading") {
     body = (
       <div className="space-y-3" aria-busy="true">
-        <span className="sr-only">Loading authenticator status</span>
+        <span className="sr-only">Carregando status do autenticador</span>
         <Skeleton className="h-4 w-2/3 bg-fill-strong" />
         <Skeleton className="h-9 w-full max-w-sm bg-fill-strong" />
       </div>
@@ -282,7 +282,7 @@ export function AuthenticatorSettings({ onChange }: { onChange?: () => void } = 
         </p>
         <div className="grid gap-3 @xl:grid-cols-[minmax(0,16rem)_minmax(0,9rem)_auto] @xl:items-end">
           <Field className="gap-2">
-            <FieldLabel htmlFor="authenticator-password">Current password</FieldLabel>
+            <FieldLabel htmlFor="authenticator-password">Senha atual</FieldLabel>
             <Input
               id="authenticator-password"
               type="password"
@@ -293,7 +293,7 @@ export function AuthenticatorSettings({ onChange }: { onChange?: () => void } = 
             />
           </Field>
           <Field className="gap-2">
-            <FieldLabel htmlFor="authenticator-current-code">Current code</FieldLabel>
+            <FieldLabel htmlFor="authenticator-current-code">Código atual</FieldLabel>
             <Input
               id="authenticator-current-code"
               inputMode="numeric"
