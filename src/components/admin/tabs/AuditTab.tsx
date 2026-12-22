@@ -419,21 +419,21 @@ function QueryAudit() {
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="success">Success</SelectItem>
-            <SelectItem value="error">Error</SelectItem>
+            <SelectItem value="all">Todas</SelectItem>
+            <SelectItem value="success">Sucesso</SelectItem>
+            <SelectItem value="error">Erro</SelectItem>
           </SelectContent>
         </Select>
         <Input
-          placeholder="Search query..."
+          placeholder="Pesquisar consulta..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-[200px] h-8 text-xs bg-panel border-hairline-strong"
         />
         <div className="text-xs text-fg-muted ml-auto">
-          <span className="font-bold text-fg-secondary">{history.length}</span> queries
+          <span className="font-bold text-fg-secondary">{history.length}</span> consultas
           <span className="mx-2">&middot;</span>
-          <span className="text-success font-bold">{successRate}%</span> success
+          <span className="text-success font-bold">{successRate}%</span> sucesso
         </div>
         <AuditExport disabled={filteredHistory.length === 0} onExport={exportHistory} />
       </div>
@@ -450,14 +450,14 @@ function QueryAudit() {
             <TableHeader>
               <TableRow className="border-hairline hover:bg-transparent">
                 <TableHead className="text-xs text-fg-muted font-bold uppercase w-[30px]" />
-                <TableHead className="text-xs text-fg-muted font-bold uppercase">Time</TableHead>
-                <TableHead className="text-xs text-fg-muted font-bold uppercase">Query</TableHead>
+                <TableHead className="text-xs text-fg-muted font-bold uppercase">Horário</TableHead>
+                <TableHead className="text-xs text-fg-muted font-bold uppercase">Consulta</TableHead>
                 <TableHead className="text-xs text-fg-muted font-bold uppercase hidden md:table-cell">
-                  Connection
+                  Conexão
                 </TableHead>
-                <TableHead className="text-right text-xs text-fg-muted font-bold uppercase">Duration</TableHead>
+                <TableHead className="text-right text-xs text-fg-muted font-bold uppercase">Duração</TableHead>
                 <TableHead className="text-right text-xs text-fg-muted font-bold uppercase hidden sm:table-cell">
-                  Rows
+                  Linhas
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -548,23 +548,23 @@ function AuditStats() {
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="rounded-xl border border-hairline bg-panel p-4">
-          <div className="text-xs text-fg-muted mb-1">Total Queries</div>
+          <div className="text-xs text-fg-muted mb-1">Total de Consultas</div>
           <div className="text-2xl font-bold text-fg tabular-nums">{stats.total}</div>
         </div>
         <div className="rounded-xl border border-hairline bg-panel p-4">
-          <div className="text-xs text-fg-muted mb-1">Success Rate</div>
+          <div className="text-xs text-fg-muted mb-1">Taxa de Sucesso</div>
           <div className="text-2xl font-bold text-success tabular-nums">{stats.successRate}%</div>
           <Progress value={stats.successRate} className="h-1 mt-2" />
         </div>
         <div className="rounded-xl border border-hairline bg-panel p-4">
-          <div className="text-xs text-fg-muted mb-1">Avg Duration</div>
+          <div className="text-xs text-fg-muted mb-1">Duração Média</div>
           <div className="text-2xl font-bold text-fg tabular-nums">
             {stats.avgTime}
             <span className="text-sm text-fg-muted ml-1">ms</span>
           </div>
         </div>
         <div className="rounded-xl border border-hairline bg-panel p-4">
-          <div className="text-xs text-fg-muted mb-1">Failed</div>
+          <div className="text-xs text-fg-muted mb-1">Falhas</div>
           <div className="text-2xl font-bold text-danger tabular-nums">{stats.total - stats.successful}</div>
         </div>
       </div>
@@ -574,10 +574,10 @@ function AuditStats() {
         <div className="rounded-xl border border-hairline bg-panel p-5">
           <h3 className="text-sm font-bold text-fg-secondary mb-4 flex items-center gap-2">
             <Activity className="h-4 w-4 text-brand" />
-            Query Activity (7 days)
+            Atividade de Consultas (7 dias)
           </h3>
           {stats.total === 0 ? (
-            <div className="flex items-center justify-center py-8 text-sm text-fg-subtle">No query history yet.</div>
+            <div className="flex items-center justify-center py-8 text-sm text-fg-subtle">Nenhum histórico ainda.</div>
           ) : (
             <div className="h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -591,7 +591,7 @@ function AuditStats() {
                     width={30}
                   />
                   <Tooltip contentStyle={tooltipStyle} />
-                  <Bar dataKey="count" name="Queries" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="count" name="Consultas" fill="#3b82f6" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -602,10 +602,10 @@ function AuditStats() {
         <div className="rounded-xl border border-hairline bg-panel p-5">
           <h3 className="text-sm font-bold text-fg-secondary mb-4 flex items-center gap-2">
             <Clock className="h-4 w-4 text-brand" />
-            Most Active Connections
+            Conexões Mais Ativas
           </h3>
           {stats.topConnections.length === 0 ? (
-            <div className="flex items-center justify-center py-8 text-sm text-fg-subtle">No data yet.</div>
+            <div className="flex items-center justify-center py-8 text-sm text-fg-subtle">Sem dados ainda.</div>
           ) : (
             <div className="space-y-3">
               {stats.topConnections.map((tc) => {

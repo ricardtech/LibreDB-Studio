@@ -103,12 +103,12 @@ export function AuthenticatorSettings({ onChange }: { onChange?: () => void } = 
         const body = (await res.json()) as OwnFactorStatus & { error?: string };
         if (cancelled) return;
         if (!res.ok) {
-          setView({ kind: "error", message: body.error ?? "Could not read the authenticator status" });
+          setView({ kind: "error", message: body.error ?? "Não foi possível verificar o status do autenticador" });
           return;
         }
         setView({ kind: "loaded", status: body });
       } catch {
-        if (!cancelled) setView({ kind: "error", message: "Could not read the authenticator status" });
+        if (!cancelled) setView({ kind: "error", message: "Não foi possível verificar o status do autenticador" });
       }
     })();
     return () => {

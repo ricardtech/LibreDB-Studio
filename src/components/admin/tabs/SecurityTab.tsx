@@ -12,17 +12,17 @@ import { DEFAULT_THRESHOLDS, type ThresholdConfig } from "@/lib/monitoring-thres
 import { storage } from "@/lib/storage";
 import { toast } from "sonner";
 
-const MASKING_TAB_LABEL = "Data Masking";
-const ACCESS_TAB_LABEL = "Access";
-const THRESHOLDS_TAB_LABEL = "Thresholds";
-const ACCESS_CARD_TITLE = "Security & Access";
-const SUPPORTED_LABEL = "Supported";
-const CONFIGURABLE_LABEL = "Configurable";
-const THRESHOLDS_CARD_TITLE = "Monitoring Thresholds";
+const MASKING_TAB_LABEL = "Mascaramento de Dados";
+const ACCESS_TAB_LABEL = "Acesso";
+const THRESHOLDS_TAB_LABEL = "Limites";
+const ACCESS_CARD_TITLE = "Segurança & Acesso";
+const SUPPORTED_LABEL = "Suportado";
+const CONFIGURABLE_LABEL = "Configurável";
+const THRESHOLDS_CARD_TITLE = "Limites de Monitoramento";
 const THRESHOLDS_DESCRIPTION =
-  "Configure warning and critical thresholds for monitoring alerts. These values are used by the monitoring dashboard to trigger visual alerts.";
-const RESET_LABEL = "Reset Defaults";
-const SAVE_LABEL = "Save Config";
+  "Configure os limites de alerta e críticos para o monitoramento. Esses valores disparam alertas visuais no painel.";
+const RESET_LABEL = "Restaurar Padrões";
+const SAVE_LABEL = "Salvar Configuração";
 
 export function SecurityTab() {
   return (

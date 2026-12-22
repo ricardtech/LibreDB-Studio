@@ -32,7 +32,7 @@ export function AccountsError({ message, onRetry }: { message: string; onRetry: 
         <EmptyMedia variant="icon" className="bg-danger-tint/10 text-danger">
           <CircleAlert />
         </EmptyMedia>
-        <EmptyTitle className="text-base text-fg">Accounts could not be loaded</EmptyTitle>
+        <EmptyTitle className="text-base text-fg">Não foi possível carregar as contas</EmptyTitle>
         <EmptyDescription className="text-fg-muted" data-testid="accounts-error">
           {message}
         </EmptyDescription>
@@ -40,7 +40,7 @@ export function AccountsError({ message, onRetry }: { message: string; onRetry: 
       <EmptyContent>
         <Button type="button" variant="outline" size="sm" className="border-hairline-strong" onClick={onRetry}>
           <RotateCw />
-          Try again
+          Tentar novamente
         </Button>
       </EmptyContent>
     </Empty>

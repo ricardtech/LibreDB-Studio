@@ -172,16 +172,16 @@ export function MaskingSettings() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xs">
             <Shield className="h-5 w-5 text-hue-purple" />
-            Data Masking Settings
+            Configurações de Mascaramento de Dados
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Global Enable */}
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium">Enable Data Masking Globally</p>
+              <p className="text-xs font-medium">Ativar Mascaramento de Dados Globalmente</p>
               <p className="text-xs text-muted-foreground">
-                When enabled, sensitive columns are automatically detected and masked
+                Quando ativado, colunas sensíveis são detectadas e mascaradas automaticamente
               </p>
             </div>
             <Switch checked={config.enabled} onCheckedChange={toggleGlobal} />
@@ -189,13 +189,13 @@ export function MaskingSettings() {
 
           {/* Role Permissions */}
           <div className="space-y-3">
-            <h3 className="text-xs font-medium text-fg-secondary">Role Permissions</h3>
+            <h3 className="text-xs font-medium text-fg-secondary">Permissões por Perfil</h3>
             <div className="grid gap-3 rounded-lg border border-hairline-strong p-4">
               {/* Admin Row */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className="text-xs">
-                    Admin
+                    Administrador
                   </Badge>
                 </div>
                 <div className="flex items-center gap-6">
@@ -205,11 +205,11 @@ export function MaskingSettings() {
                   >
                     <Switch
                       id="masking-admin-can-toggle"
-                      aria-label="Admin can toggle"
+                      aria-label="Administrador pode alternar"
                       checked={config.roleSettings.admin.canToggle}
                       onCheckedChange={(v) => updateRoleSetting("admin", "canToggle", v)}
                     />
-                    Can toggle
+                    Pode alternar
                   </label>
                   <label
                     htmlFor="masking-admin-can-reveal"
@@ -217,11 +217,11 @@ export function MaskingSettings() {
                   >
                     <Switch
                       id="masking-admin-can-reveal"
-                      aria-label="Admin can reveal"
+                      aria-label="Administrador pode revelar"
                       checked={config.roleSettings.admin.canReveal}
                       onCheckedChange={(v) => updateRoleSetting("admin", "canReveal", v)}
                     />
-                    Can reveal
+                    Pode revelar
                   </label>
                 </div>
               </div>
@@ -229,27 +229,27 @@ export function MaskingSettings() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className="text-xs">
-                    User
+                    Usuário
                   </Badge>
                 </div>
                 <div className="flex items-center gap-6">
                   <label htmlFor="masking-user-can-toggle" className="flex items-center gap-2 text-xs text-fg-tertiary">
                     <Switch
                       id="masking-user-can-toggle"
-                      aria-label="User can toggle"
+                      aria-label="Usuário pode alternar"
                       checked={config.roleSettings.user.canToggle}
                       onCheckedChange={(v) => updateRoleSetting("user", "canToggle", v)}
                     />
-                    Can toggle
+                    Pode alternar
                   </label>
                   <label htmlFor="masking-user-can-reveal" className="flex items-center gap-2 text-xs text-fg-tertiary">
                     <Switch
                       id="masking-user-can-reveal"
-                      aria-label="User can reveal"
+                      aria-label="Usuário pode revelar"
                       checked={config.roleSettings.user.canReveal}
                       onCheckedChange={(v) => updateRoleSetting("user", "canReveal", v)}
                     />
-                    Can reveal
+                    Pode revelar
                   </label>
                 </div>
               </div>
@@ -259,10 +259,10 @@ export function MaskingSettings() {
           {/* Masking Patterns */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-medium text-fg-secondary">Masking Patterns</h3>
+              <h3 className="text-xs font-medium text-fg-secondary">Padrões de Mascaramento</h3>
               <Button variant="outline" size="sm" className="h-7 text-xs" onClick={openNewDialog}>
                 <Plus strokeWidth={1.5} className="w-3 h-3 mr-1" />
-                Add Pattern
+                Adicionar Padrão
               </Button>
             </div>
             <div className="max-h-[400px] overflow-y-auto rounded-lg border border-hairline editor-scrollbar">

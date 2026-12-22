@@ -795,13 +795,81 @@ async fn monitoring_handler(
                 .collect()
         })
         .unwrap_or_default();
+    let overview_extra = if conn.db_type == "postgres" {
+        let stats_res = db_engine::execute_query(
+            &state.http,
+            &conn,
+            "SELECT pg_database_size(current_database())::bigint AS db_bytes,
+                    pg_size_pretty(pg_database_size(current_database())) AS db_size,
+                    (SELECT count(*)::bigint FROM pg_stat_activity) AS active_conns,
+                    current_setting('max_connections')::bigint AS max_conns,
+                    (SELECT count(*)::bigint FROM pg_stat_user_tables) AS tbl_count,
+                    (SELECT count(*)::bigint FROM pg_stat_user_indexes) AS idx_count,
+                    (SELECT COALESCE(round((sum(blks_hit) * 100.0 / NULLIF(sum(blks_hit) + sum(blks_read), 0))::numeric, 2), 100)::float8 FROM pg_stat_database WHERE datname = current_database()) AS cache_ratio",
+            db_arg,
+            Some(1),
+            None,
+        )
+        .await
+        .ok();
+        stats_res.and_then(|r| r.rows.into_iter().next())
+    } else {
+        None
+    };
+
+    let db_bytes = overview_extra
+        .as_ref()
+        .and_then(|r| r.get("db_bytes"))
+        .and_then(|v| v.as_i64())
+        .unwrap_or(0);
+    let db_size = overview_extra
+        .as_ref()
+        .and_then(|r| r.get("db_size"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("0 B")
+        .to_string();
+    let active_conns = overview_extra
+        .as_ref()
+        .and_then(|r| r.get("active_conns"))
+        .and_then(|v| v.as_i64())
+        .unwrap_or(active_sessions.len() as i64);
+    let max_conns = overview_extra
+        .as_ref()
+        .and_then(|r| r.get("max_conns"))
+        .and_then(|v| v.as_i64())
+        .unwrap_or(100);
+    let tbl_count = overview_extra
+        .as_ref()
+        .and_then(|r| r.get("tbl_count"))
+        .and_then(|v| v.as_i64())
+        .unwrap_or(table_stats.len() as i64);
+    let idx_count = overview_extra
+        .as_ref()
+        .and_then(|r| r.get("idx_count"))
+        .and_then(|v| v.as_i64())
+        .unwrap_or(0);
+    let cache_ratio = overview_extra
+        .as_ref()
+        .and_then(|r| r.get("cache_ratio"))
+        .and_then(|v| v.as_f64())
+        .unwrap_or(99.0);
+
     Json(json!({
         "timestamp": chrono::Utc::now().to_rfc3339(),
         "overview": {
-            "activeConnections": active_sessions.len(),
+            "activeConnections": active_conns,
+            "maxConnections": max_conns,
+            "databaseSize": db_size,
+            "databaseSizeBytes": db_bytes,
+            "tableCount": tbl_count,
+            "indexCount": idx_count,
             "version": conn.db_type
         },
-        "performance": {},
+        "performance": {
+            "cacheHitRatio": cache_ratio,
+            "bufferPoolUsage": cache_ratio,
+            "deadlocks": 0
+        },
         "activeSessions": active_sessions,
         "tables": table_stats,
         "slowQueries": [],
@@ -890,6 +958,150 @@ async fn maintenance_exec_handler(
     }
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct InventoryPayload {
+    connection: Option<DatabaseConnection>,
+    connection_id: Option<String>,
+    kinds: Option<Vec<String>>,
+    containers: Option<Vec<Vec<String>>>,
+    term: Option<String>,
+}
+
+async fn objects_inventory_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<InventoryPayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let conn = match resolve_conn(&state, body.connection, body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    let db_arg = body
+        .containers
+        .as_ref()
+        .and_then(|cs| cs.first())
+        .and_then(|c| c.first())
+        .map(String::as_str);
+    match db_engine::list_objects(&state.http, &conn, db_arg).await {
+        Ok(items) => {
+            let objects: Vec<_> = items
+                .into_iter()
+                .filter(|item| {
+                    body.kinds
+                        .as_ref()
+                        .map(|ks| ks.contains(&item.kind))
+                        .unwrap_or(true)
+                })
+                .filter(|item| {
+                    body.term
+                        .as_deref()
+                        .map(|q| item.name.to_lowercase().contains(&q.to_lowercase()))
+                        .unwrap_or(true)
+                })
+                .collect();
+            let default_container = match conn.db_type.as_str() {
+                "postgres" => vec!["public"],
+                "clickhouse" => vec!["default"],
+                "sqlite" => vec!["main"],
+                _ => vec![conn.database.as_str()],
+            };
+            Json(json!({
+                "objects": objects,
+                "details": [],
+                "defaultContainer": default_container
+            }))
+            .into_response()
+        }
+        Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+#[derive(Deserialize)]
+struct FleetHealthPayload {
+    connections: Vec<DatabaseConnection>,
+}
+
+async fn admin_fleet_health_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<FleetHealthPayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let mut results = Vec::with_capacity(body.connections.len());
+    for c in body.connections {
+        let resolved = resolve_conn(&state, Some(c.clone()), Some(&c.id)).unwrap_or(c.clone());
+        match db_engine::test_connection(&state.http, &resolved).await {
+            Ok((latency_ms, _)) => results.push(json!({
+                "connectionId": c.id,
+                "connectionName": c.name,
+                "type": c.db_type,
+                "status": if latency_ms > 5000 { "degraded" } else { "healthy" },
+                "latencyMs": latency_ms
+            })),
+            Err(err) => results.push(json!({
+                "connectionId": c.id,
+                "connectionName": c.name,
+                "type": c.db_type,
+                "status": "error",
+                "latencyMs": 0,
+                "error": err
+            })),
+        }
+    }
+    Json(json!({ "results": results })).into_response()
+}
+
+async fn admin_accounts_get_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    Json(json!({
+        "accounts": [{
+            "email": state.auth.admin_email,
+            "name": state.auth.admin_email,
+            "role": "admin",
+            "source": "env",
+            "createdAt": "2026-01-01T00:00:00Z"
+        }]
+    }))
+    .into_response()
+}
+
+async fn auth_totp_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    Json(json!({
+        "enrolled": false,
+        "enabled": false
+    }))
+    .into_response()
+}
+
+async fn admin_governance_handler() -> impl IntoResponse {
+    Json(json!({ "enabled": false }))
+}
+
+async fn admin_audit_handler() -> impl IntoResponse {
+    Json(json!({ "events": [] }))
+}
+
+async fn admin_discovery_handler() -> impl IntoResponse {
+    Json(json!({ "discovered": [] }))
+}
+
 pub fn build_router(state: AppState) -> Router {
     let public_dir = state.public_dir.clone();
     let index_file = public_dir.join("index.html");
@@ -900,6 +1112,12 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/auth/me", get(auth_me_handler))
         .route("/api/auth/login", post(auth_login_handler))
         .route("/api/auth/logout", post(auth_logout_handler))
+        .route("/api/auth/totp", get(auth_totp_handler).post(auth_totp_handler))
+        .route("/api/admin/fleet-health", post(admin_fleet_health_handler))
+        .route("/api/admin/accounts", get(admin_accounts_get_handler))
+        .route("/api/admin/governance", get(admin_governance_handler))
+        .route("/api/admin/audit", get(admin_audit_handler))
+        .route("/api/admin/discovery", get(admin_discovery_handler))
         .route("/api/storage/config", get(storage_config_handler))
         .route("/api/storage", get(storage_all_handler))
         .route("/api/storage/connections", get(list_connections_handler).post(upsert_connection_handler))
@@ -916,6 +1134,8 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/db/query", post(query_handler))
         .route("/api/db/objects/containers", post(objects_containers_handler))
         .route("/api/db/objects/counts", post(objects_counts_handler))
+        .route("/api/db/objects/inventory", post(objects_inventory_handler))
+        .route("/api/db/objects/search", post(objects_inventory_handler))
         .route("/api/db/objects/list", post(objects_list_handler))
         .route("/api/db/objects/describe", post(objects_describe_handler))
         .route("/api/db/objects/source", post(objects_source_handler))

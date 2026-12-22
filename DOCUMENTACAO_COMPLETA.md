@@ -1,7 +1,7 @@
 # 📘 Documentação Oficial Completa — LibreDB Studio (Ecossistema Ricard Tech)
 
-> **Versão Documentada**: **`v3.0.1`** (Backend **Rust `Axum`** + Export Estático 1:1 da UI Original React, `pt-BR` padrão)  
-> **Imagem Docker Oficial**: `alaxricard/libredb-studio:3.0.1` (`alaxricard/libredb-studio:latest` via `Dockerfile.rust-vue`)  
+> **Versão Documentada**: **`v3.0.2`** (Backend **Rust `Axum`** + Export Estático 1:1 da UI Original React, `pt-BR` padrão)  
+> **Imagem Docker Oficial**: `alaxricard/libredb-studio:3.0.2` (`alaxricard/libredb-studio:latest` via `Dockerfile.rust-vue`)  
 > **Stack Legada Preservada**: Next.js (App Router, `src/app/`) + React (`v2.0.5-ricardtech`)  
 > **Última Atualização**: 22/12/2026
 

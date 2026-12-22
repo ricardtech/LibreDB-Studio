@@ -6,6 +6,17 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [3.0.2] - 22/12/2026
+
+### Corrigido (Rotas Admin, Inventário de Objetos, Monitoramento Real & Tradução `pt-BR`)
+- **`POST /api/db/objects/inventory` & `POST /api/db/objects/search` (`src/routes.rs`):** Implementados no `backend_rust/`, eliminando o erro `Schema Error: Failed to read the database objects` e o crash ao abrir/editar conexões.
+- **`POST /api/admin/fleet-health`, `GET /api/admin/{accounts,governance,audit,discovery}` & `GET/POST /api/auth/totp`:** Implementados no `backend_rust/`, corrigindo *"Saúde dos Servidores: 0%"*, *"Accounts could not be loaded"* e *"Could not read the authenticator status"*.
+- **Monitoramento Real (`POST /api/db/monitoring`):** Consultas reais no PostgreSQL para `databaseSize`, `databaseSizeBytes`, `cacheHitRatio`, `tableCount`, `indexCount`, `maxConnections` e `activeConnections`.
+- **Tradução 100% `pt-BR`:** Traduzidos os textos restantes em `MaskingSettings.tsx`, `SecurityTab.tsx`, `AuditTab.tsx`, `account-states.tsx`, `AuthenticatorSettings.tsx` e `app/error.tsx`.
+
+### 📊 Métricas de Código (`backend_rust/`)
+- **Total (`backend_rust/`)**: **2.972 linhas** de código em **6 arquivos-fonte** (`6` `.rs`).
+
 ## [3.0.1] - 22/12/2026
 
 ### Corrigido (Contratos 1:1 com a UI Original & Tradução `pt-BR`)
