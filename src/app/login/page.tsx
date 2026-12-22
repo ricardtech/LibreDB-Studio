@@ -1,12 +1,12 @@
+import { Suspense } from "react";
 import { authProvider } from "@/lib/config/auth-provider";
 import { passkeySignInOffer } from "@/lib/passkey/config";
 import LoginForm from "./login-form";
 
-// Force dynamic rendering so env vars are read at runtime, not build time.
-// This is critical for Docker deployments where NEXT_PUBLIC_AUTH_PROVIDER
-// is set as a runtime env var (not available during docker build).
-export const dynamic = "force-dynamic";
-
 export default function LoginPage() {
-  return <LoginForm authProvider={authProvider()} passkey={passkeySignInOffer()} />;
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <LoginForm authProvider={authProvider()} passkey={passkeySignInOffer()} />
+    </Suspense>
+  );
 }

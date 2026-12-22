@@ -1,7 +1,22 @@
-import { redirect } from "next/navigation";
+"use client";
+
+import { Suspense, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { resolveAdminRedirectPath } from "@/lib/admin-sections";
 
-export default async function AdminIndexPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const params = await searchParams;
-  redirect(resolveAdminRedirectPath(params.tab));
+function AdminRedirectInner() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    router.replace(resolveAdminRedirectPath(searchParams.get("tab") ?? undefined));
+  }, [router, searchParams]);
+  return null;
+}
+
+export default function AdminIndexPage() {
+  return (
+    <Suspense fallback={null}>
+      <AdminRedirectInner />
+    </Suspense>
+  );
 }

@@ -1,0 +1,761 @@
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Instant;
+
+use axum::extract::{Path, State};
+use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{delete, get, post, put};
+use axum::{Json, Router};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use tower_http::compression::CompressionLayer;
+use tower_http::cors::CorsLayer;
+use tower_http::services::{ServeDir, ServeFile};
+
+use crate::auth::{AuthConfig, SESSION_COOKIE};
+use crate::db_engine;
+use crate::models::{DatabaseConnection, QueryHistoryItem, QueryRequest, SavedQuery};
+use crate::storage::StorageService;
+
+#[derive(Clone)]
+pub struct AppState {
+    pub storage: Arc<StorageService>,
+    pub auth: AuthConfig,
+    pub http: reqwest::Client,
+    pub public_dir: PathBuf,
+    pub started_at: Instant,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct LoginPayload {
+    email: String,
+    password: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ConnectionPayload {
+    connection: Option<DatabaseConnection>,
+    connection_id: Option<String>,
+    database: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct DescribePayload {
+    connection: Option<DatabaseConnection>,
+    connection_id: Option<String>,
+    table: String,
+    schema: Option<String>,
+    database: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RedisScanPayload {
+    connection: Option<DatabaseConnection>,
+    connection_id: Option<String>,
+    pattern: Option<String>,
+    count: Option<usize>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct MaintenancePayload {
+    connection: Option<DatabaseConnection>,
+    connection_id: Option<String>,
+    action: String, // truncate | analyze | vacuum
+    table: String,
+    schema: Option<String>,
+    cascade: Option<bool>,
+    database: Option<String>,
+}
+
+fn resolve_conn(
+    state: &AppState,
+    conn: Option<DatabaseConnection>,
+    conn_id: Option<&str>,
+) -> Result<DatabaseConnection, (StatusCode, Json<Value>)> {
+    if let Some(c) = conn {
+        if c.password.is_empty() && !c.id.is_empty() {
+            if let Some(saved) = state.storage.get_connection(&c.id) {
+                let mut merged = c;
+                merged.password = saved.password;
+                return Ok(merged);
+            }
+        }
+        return Ok(c);
+    }
+    if let Some(id) = conn_id {
+        if let Some(saved) = state.storage.get_connection(id) {
+            return Ok(saved);
+        }
+    }
+    Err((
+        StatusCode::BAD_REQUEST,
+        Json(json!({ "error": "Conexão não informada ou não encontrada." })),
+    ))
+}
+
+fn redact_connection(mut c: DatabaseConnection) -> DatabaseConnection {
+    if !c.password.is_empty() {
+        c.password = "••••••••".to_string();
+    }
+    c
+}
+
+async fn health_handler(State(state): State<AppState>) -> impl IntoResponse {
+    Json(json!({
+        "status": "ok",
+        "runtime": "Rust (Axum)",
+        "version": env!("CARGO_PKG_VERSION"),
+        "uptime": state.started_at.elapsed().as_secs_f64()
+    }))
+}
+
+async fn auth_me_handler(State(state): State<AppState>, headers: HeaderMap) -> impl IntoResponse {
+    match state.auth.extract_user(&headers) {
+        Ok(user) => (
+            StatusCode::OK,
+            Json(json!({ "authenticated": true, "user": user })),
+        ),
+        Err(_) => (
+            StatusCode::UNAUTHORIZED,
+            Json(json!({ "authenticated": false })),
+        ),
+    }
+}
+
+async fn storage_config_handler() -> impl IntoResponse {
+    Json(json!({
+        "enabled": true,
+        "provider": "sqlite"
+    }))
+}
+
+async fn storage_all_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    Json(state.storage.get_all_collections()).into_response()
+}
+
+#[derive(Deserialize)]
+struct CollectionPutPayload {
+    data: Value,
+}
+
+async fn storage_put_collection_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(collection): Path<String>,
+    Json(body): Json<CollectionPutPayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    match state.storage.set_collection(&collection, &body.data) {
+        Ok(()) => Json(json!({ "ok": true })).into_response(),
+        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+async fn connections_managed_handler() -> impl IntoResponse {
+    Json(json!({ "connections": [] }))
+}
+
+async fn connections_policy_handler() -> impl IntoResponse {
+    Json(json!({ "allowed": true, "restricted": false }))
+}
+
+async fn db_health_post_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<ConnectionPayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let conn = match resolve_conn(&state, body.connection, body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    match db_engine::test_connection(&state.http, &conn).await {
+        Ok((latency_ms, version)) => Json(json!({
+            "status": "healthy",
+            "latencyMs": latency_ms,
+            "version": version
+        }))
+        .into_response(),
+        Err(err) => Json(json!({
+            "status": "error",
+            "error": err
+        }))
+        .into_response(),
+    }
+}
+
+async fn provider_meta_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<ConnectionPayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let db_type = body
+        .connection
+        .as_ref()
+        .map(|c| c.db_type.as_str())
+        .unwrap_or("postgres");
+    let is_kv = db_type == "redis";
+    Json(json!({
+        "capabilities": {
+            "supportsSql": !is_kv,
+            "supportsExplain": !is_kv,
+            "supportsSchema": !is_kv,
+            "supportsKeyBrowser": is_kv,
+            "supportsQueryCancel": false,
+            "supportsMonitoring": true,
+            "supportsTransactions": db_type == "postgres" || db_type == "mysql" || db_type == "mariadb"
+        },
+        "labels": {
+            "container": if db_type == "postgres" { "Esquema" } else { "Banco de Dados" },
+            "object": if is_kv { "Chave" } else { "Tabela" }
+        }
+    }))
+    .into_response()
+}
+
+async fn objects_containers_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<ConnectionPayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let conn = match resolve_conn(&state, body.connection, body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    let db_name = if conn.database.is_empty() {
+        "public".to_string()
+    } else {
+        conn.database.clone()
+    };
+    Json(json!({
+        "containers": [{ "name": db_name, "kind": "database" }]
+    }))
+    .into_response()
+}
+
+async fn objects_counts_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    Json(json!({ "counts": {} })).into_response()
+}
+
+async fn auth_login_handler(
+    State(state): State<AppState>,
+    Json(body): Json<LoginPayload>,
+) -> Response {
+    if !state.auth.verify_credentials(&body.email, &body.password) {
+        return (
+            StatusCode::UNAUTHORIZED,
+            Json(json!({ "success": false, "message": "E-mail ou senha inválidos." })),
+        )
+            .into_response();
+    }
+    let token = state.auth.sign_session(&body.email.trim().to_lowercase());
+    let cookie = format!("{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800");
+    let mut resp = (
+        StatusCode::OK,
+        Json(json!({
+            "success": true,
+            "token": token,
+            "user": { "email": body.email.trim().to_lowercase(), "role": "admin" }
+        })),
+    )
+        .into_response();
+    if let Ok(hv) = HeaderValue::from_str(&cookie) {
+        resp.headers_mut().insert(header::SET_COOKIE, hv);
+    }
+    resp
+}
+
+async fn auth_logout_handler() -> Response {
+    let cookie = format!("{SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
+    let mut resp = (StatusCode::OK, Json(json!({ "success": true }))).into_response();
+    if let Ok(hv) = HeaderValue::from_str(&cookie) {
+        resp.headers_mut().insert(header::SET_COOKIE, hv);
+    }
+    resp
+}
+
+async fn list_connections_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let list: Vec<DatabaseConnection> = state
+        .storage
+        .list_connections()
+        .into_iter()
+        .map(redact_connection)
+        .collect();
+    Json(list).into_response()
+}
+
+async fn upsert_connection_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(mut conn): Json<DatabaseConnection>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    if conn.password == "••••••••" && !conn.id.is_empty() {
+        if let Some(existing) = state.storage.get_connection(&conn.id) {
+            conn.password = existing.password;
+        }
+    }
+    match state.storage.upsert_connection(conn) {
+        Ok(saved) => (StatusCode::OK, Json(redact_connection(saved))).into_response(),
+        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+async fn delete_connection_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    match state.storage.delete_connection(&id) {
+        Ok(()) => Json(json!({ "success": true })).into_response(),
+        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+async fn list_saved_queries_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    Json(state.storage.list_saved_queries()).into_response()
+}
+
+async fn upsert_saved_query_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(item): Json<SavedQuery>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    match state.storage.upsert_saved_query(item) {
+        Ok(saved) => Json(saved).into_response(),
+        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+async fn delete_saved_query_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    match state.storage.delete_saved_query(&id) {
+        Ok(()) => Json(json!({ "success": true })).into_response(),
+        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+async fn list_history_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    Json(state.storage.list_history()).into_response()
+}
+
+async fn clear_history_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    match state.storage.clear_history() {
+        Ok(()) => Json(json!({ "success": true })).into_response(),
+        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+async fn test_connection_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<ConnectionPayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let conn = match resolve_conn(&state, body.connection, body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    match db_engine::test_connection(&state.http, &conn).await {
+        Ok((latency_ms, version)) => Json(json!({
+            "ok": true,
+            "latencyMs": latency_ms,
+            "version": version
+        }))
+        .into_response(),
+        Err(err) => (
+            StatusCode::OK,
+            Json(json!({
+                "ok": false,
+                "error": err
+            })),
+        )
+            .into_response(),
+    }
+}
+
+async fn query_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<QueryRequest>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let conn = match resolve_conn(&state, body.connection, body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    let explain_mode = body.explain.as_ref().map(|e| e.mode.as_str());
+    match db_engine::execute_query(
+        &state.http,
+        &conn,
+        &body.sql,
+        body.database.as_deref(),
+        body.limit,
+        explain_mode,
+    )
+    .await
+    {
+        Ok(res) => {
+            state.storage.push_history(&QueryHistoryItem {
+                id: uuid::Uuid::new_v4().to_string(),
+                connection_id: conn.id.clone(),
+                connection_name: conn.name.clone(),
+                sql: body.sql.clone(),
+                status: "success".to_string(),
+                execution_time_ms: res.execution_time_ms,
+                row_count: res.row_count,
+                error: None,
+                executed_at: chrono::Utc::now().to_rfc3339(),
+            });
+            Json(res).into_response()
+        }
+        Err(err) => {
+            state.storage.push_history(&QueryHistoryItem {
+                id: uuid::Uuid::new_v4().to_string(),
+                connection_id: conn.id.clone(),
+                connection_name: conn.name.clone(),
+                sql: body.sql.clone(),
+                status: "error".to_string(),
+                execution_time_ms: 0,
+                row_count: 0,
+                error: Some(err.clone()),
+                executed_at: chrono::Utc::now().to_rfc3339(),
+            });
+            (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response()
+        }
+    }
+}
+
+async fn objects_list_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<ConnectionPayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let conn = match resolve_conn(&state, body.connection, body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    match db_engine::list_objects(&state.http, &conn, body.database.as_deref()).await {
+        Ok(items) => Json(json!({ "objects": items })).into_response(),
+        Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+async fn objects_describe_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<DescribePayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let conn = match resolve_conn(&state, body.connection, body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    match db_engine::describe_object(
+        &state.http,
+        &conn,
+        &body.table,
+        body.schema.as_deref(),
+        body.database.as_deref(),
+    )
+    .await
+    {
+        Ok(cols) => Json(json!({ "columns": cols })).into_response(),
+        Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+async fn objects_source_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<DescribePayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let conn = match resolve_conn(&state, body.connection, body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    match db_engine::get_object_source(
+        &state.http,
+        &conn,
+        &body.table,
+        body.schema.as_deref(),
+        body.database.as_deref(),
+    )
+    .await
+    {
+        Ok(source) => Json(json!({ "source": source })).into_response(),
+        Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+async fn redis_scan_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<RedisScanPayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let conn = match resolve_conn(&state, body.connection, body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    match db_engine::scan_redis_keys(
+        &conn,
+        body.pattern.as_deref().unwrap_or("*"),
+        body.count.unwrap_or(100),
+    )
+    .await
+    {
+        Ok(keys) => Json(json!({ "keys": keys })).into_response(),
+        Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+async fn monitoring_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<ConnectionPayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let conn = match resolve_conn(&state, body.connection, body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    let db_arg = body.database.as_deref();
+    let (sessions_sql, tables_sql) = match conn.db_type.as_str() {
+        "postgres" => (
+            "SELECT pid, usename AS user, datname AS database, state, left(query, 120) AS query, now() - query_start AS duration FROM pg_stat_activity WHERE state IS NOT NULL ORDER BY query_start DESC LIMIT 30",
+            "SELECT schemaname AS schema, relname AS table_name, n_live_tup AS estimated_rows, pg_size_pretty(pg_total_relation_size(relid)) AS total_size FROM pg_stat_user_tables ORDER BY pg_total_relation_size(relid) DESC LIMIT 20",
+        ),
+        "mysql" | "mariadb" => (
+            "SHOW PROCESSLIST",
+            "SELECT TABLE_SCHEMA AS schema, TABLE_NAME AS table_name, TABLE_ROWS AS estimated_rows, ROUND((DATA_LENGTH + INDEX_LENGTH)/1024/1024, 2) AS size_mb FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() ORDER BY (DATA_LENGTH + INDEX_LENGTH) DESC LIMIT 20",
+        ),
+        "clickhouse" => (
+            "SELECT query_id, user, elapsed, read_rows, left(query, 120) AS query FROM system.processes LIMIT 30",
+            "SELECT database AS schema, name AS table_name, total_rows AS estimated_rows, formatReadableSize(total_bytes) AS total_size FROM system.tables WHERE database != 'system' ORDER BY total_bytes DESC LIMIT 20",
+        ),
+        "sqlite" => (
+            "SELECT 'sqlite' AS engine, 'local' AS state",
+            "SELECT name AS table_name, type FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' LIMIT 50",
+        ),
+        _ => ("INFO", ""),
+    };
+
+    let sessions = db_engine::execute_query(&state.http, &conn, sessions_sql, db_arg, Some(50), None)
+        .await
+        .ok();
+    let tables = if tables_sql.is_empty() {
+        None
+    } else {
+        db_engine::execute_query(&state.http, &conn, tables_sql, db_arg, Some(50), None)
+            .await
+            .ok()
+    };
+    Json(json!({
+        "sessions": sessions,
+        "tables": tables
+    }))
+    .into_response()
+}
+
+fn build_maintenance_sql(conn: &DatabaseConnection, body: &MaintenancePayload) -> Result<String, String> {
+    let table = body.table.replace('"', "").replace('`', "");
+    let schema = body
+        .schema
+        .as_deref()
+        .unwrap_or("public")
+        .replace('"', "")
+        .replace('`', "");
+    let qualified = match conn.db_type.as_str() {
+        "postgres" => format!("\"{schema}\".\"{table}\""),
+        "mysql" | "mariadb" | "clickhouse" => format!("`{table}`"),
+        _ => format!("\"{table}\""),
+    };
+    match body.action.as_str() {
+        "truncate" => {
+            if conn.db_type == "sqlite" {
+                Ok(format!("DELETE FROM {qualified};"))
+            } else if conn.db_type == "postgres" && body.cascade.unwrap_or(false) {
+                Ok(format!("TRUNCATE TABLE {qualified} CASCADE;"))
+            } else {
+                Ok(format!("TRUNCATE TABLE {qualified};"))
+            }
+        }
+        "analyze" => Ok(format!("ANALYZE {qualified};")),
+        "vacuum" => {
+            if conn.db_type == "postgres" || conn.db_type == "sqlite" {
+                Ok(format!("VACUUM {qualified};"))
+            } else if conn.db_type == "mysql" || conn.db_type == "mariadb" {
+                Ok(format!("OPTIMIZE TABLE {qualified};"))
+            } else {
+                Err("VACUUM não suportado para este banco.".to_string())
+            }
+        }
+        other => Err(format!("Ação de manutenção inválida: {other}")),
+    }
+}
+
+async fn maintenance_preview_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<MaintenancePayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let conn = match resolve_conn(&state, body.connection.clone(), body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    match build_maintenance_sql(&conn, &body) {
+        Ok(sql) => Json(json!({ "sql": sql })).into_response(),
+        Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+async fn maintenance_exec_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<MaintenancePayload>,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    let conn = match resolve_conn(&state, body.connection.clone(), body.connection_id.as_deref()) {
+        Ok(c) => c,
+        Err(resp) => return resp.into_response(),
+    };
+    let sql = match build_maintenance_sql(&conn, &body) {
+        Ok(s) => s,
+        Err(err) => return (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
+    };
+    match db_engine::execute_query(&state.http, &conn, &sql, body.database.as_deref(), Some(100), None)
+        .await
+    {
+        Ok(res) => Json(json!({ "success": true, "sql": sql, "result": res })).into_response(),
+        Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
+    }
+}
+
+pub fn build_router(state: AppState) -> Router {
+    let public_dir = state.public_dir.clone();
+    let index_file = public_dir.join("index.html");
+    Router::new()
+        .route("/health", get(health_handler))
+        .route("/api/health", get(health_handler))
+        .route("/api/ready", get(health_handler))
+        .route("/api/auth/me", get(auth_me_handler))
+        .route("/api/auth/login", post(auth_login_handler))
+        .route("/api/auth/logout", post(auth_logout_handler))
+        .route("/api/storage/config", get(storage_config_handler))
+        .route("/api/storage", get(storage_all_handler))
+        .route("/api/storage/connections", get(list_connections_handler).post(upsert_connection_handler))
+        .route("/api/storage/connections/{id}", delete(delete_connection_handler))
+        .route("/api/storage/saved-queries", get(list_saved_queries_handler).post(upsert_saved_query_handler))
+        .route("/api/storage/saved-queries/{id}", delete(delete_saved_query_handler))
+        .route("/api/storage/history", get(list_history_handler).delete(clear_history_handler))
+        .route("/api/storage/{collection}", put(storage_put_collection_handler))
+        .route("/api/connections/managed", get(connections_managed_handler))
+        .route("/api/connections/policy", get(connections_policy_handler))
+        .route("/api/db/health", get(health_handler).post(db_health_post_handler))
+        .route("/api/db/provider-meta", post(provider_meta_handler))
+        .route("/api/db/test-connection", post(test_connection_handler))
+        .route("/api/db/query", post(query_handler))
+        .route("/api/db/objects/containers", post(objects_containers_handler))
+        .route("/api/db/objects/counts", post(objects_counts_handler))
+        .route("/api/db/objects/list", post(objects_list_handler))
+        .route("/api/db/objects/describe", post(objects_describe_handler))
+        .route("/api/db/objects/source", post(objects_source_handler))
+        .route("/api/db/keys/scan", post(redis_scan_handler))
+        .route("/api/db/monitoring", post(monitoring_handler))
+        .route("/api/db/maintenance/preview", post(maintenance_preview_handler))
+        .route("/api/db/maintenance", post(maintenance_exec_handler))
+        .fallback_service(
+            ServeDir::new(&public_dir).not_found_service(ServeFile::new(index_file)),
+        )
+        .layer(CompressionLayer::new())
+        .layer(CorsLayer::permissive())
+        .with_state(state)
+}

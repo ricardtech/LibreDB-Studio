@@ -13,6 +13,7 @@ import { SessionEndedRedirect } from "@/components/auth/SessionEndedRedirect";
 import { ThemeProvider } from "@/components/theme-provider";
 import { I18nProvider } from "@/lib/i18n";
 import { Toaster } from "@/components/ui/sonner";
+import { PwaRegister } from "@/components/pwa/PwaRegister";
 
 const title = "LibreDB Studio | Universal Database Editor";
 const description =
@@ -73,6 +74,7 @@ export default function RootLayout({
           <I18nProvider>
             {children}
             <SessionEndedRedirect />
+            <PwaRegister />
             {/* No `theme` prop: Toaster reads next-themes itself, so it follows. */}
             <Toaster position="bottom-right" />
           </I18nProvider>

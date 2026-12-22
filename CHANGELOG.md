@@ -6,6 +6,31 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [3.0.0] - 22/12/2026
+
+### Adicionado (Nova Stack Paralela Rust `backend_rust/` + UI Original 1:1 Estática)
+- **Backend Rust (`backend_rust/`, Axum 0.8 + Tokio + Mimalloc):**
+  - `src/main.rs`: Servidor HTTP assíncrono (`#[global_allocator] static GLOBAL: mimalloc::MiMalloc`, `worker_threads = 2`) servindo API REST + export estático 1:1 da UI original em `PUBLIC_DIR` (`./public`), com fallback SPA e *graceful shutdown*.
+  - `src/auth.rs`: Autenticação local (`ADMIN_EMAIL` + `ADMIN_PASSWORD`) com comparação em tempo constante (`subtle::ConstantTimeEq`) e sessão HMAC-SHA256 assinada em cookie `HttpOnly` (`libredb_session`) + Bearer token.
+  - `src/storage.rs`: Persistência em SQLite WAL (`STORAGE_SQLITE_PATH`, padrão `./data/libredb.sqlite`) com suporte completo a coleções (`/api/storage`, `/api/storage/{collection}`, `/api/storage/config`) além de `connections`, `saved_queries`, `query_history` e `settings`.
+  - `src/db_engine.rs`: Drivers nativos para **PostgreSQL** (`tokio-postgres`), **MySQL / MariaDB** (`mysql_async`), **SQLite** (`rusqlite` bundled), **ClickHouse** (`reqwest` HTTP JSON/TabSeparated) e **Redis** (`redis` async + `SCAN` Key Browser).
+  - `src/routes.rs`: Rotas `/health`, `/api/health`, `/api/ready`, `/api/auth/*`, `/api/storage/*`, `/api/connections/{managed,policy}`, `/api/db/{health,provider-meta,test-connection,query,monitoring}`, `/api/db/objects/{containers,counts,list,describe,source}`, `/api/db/keys/scan`, `/api/db/maintenance{/preview}`.
+- **UI Original 1:1 Estática (`next.export.config.mjs` + `src/app/{login,admin}/page.tsx`):**
+  - Export estático completo (`output: "export"`, `pt-BR` como idioma padrão em `src/lib/i18n/index.tsx`), preservando 100% dos componentes React, Monaco Editor, gráficos, modais e fluxos originais sem servidor Node.js/Next.js em runtime.
+- **Docker Multi-Stage (`Dockerfile.rust-vue`):** Imagem enxuta em `debian:bookworm-slim` (`alaxricard/libredb-studio:3.0.0` e `:latest`), eliminando o runtime Node.js em produção (**~142 MB → ~15–25 MB RAM**).
+
+### 📊 Métricas de Código (`backend_rust/`)
+- **Total (`backend_rust/`)**: **2.495 linhas** de código em **6 arquivos-fonte** (`6` `.rs`).
+
+## [2.0.5-ricardtech] - 21/12/2026
+
+### 📊 Métricas de Código
+- **Total**: **1.684.468 linhas** de código em **4.848 arquivos-fonte** (`4.278` `.ts` · `345` `.tsx` · `142` `.js` · `52` `.sql` · `12` `.py`).
+
+### Corrigido / Adicionado
+- **Service Worker & Manifest (`public/sw.js`, `public/site.webmanifest`)**: Implementado `/sw.js` e atualizado `site.webmanifest` com `id`, `scope`, `start_url` e ícones PNG `192x192` e `512x512` (`any` e `maskable`).
+- **Registro PWA (`src/components/pwa/PwaRegister.tsx`, `src/app/layout.tsx`)**: Adicionado componente cliente `PwaRegister` para registrar `/sw.js` e habilitar o botão de instalação no navegador.
+
 ## [2.0.4-ricardtech] - 03/11/2026
 
 ### 🌐 Tradução 100% da Tela de Login, Abertura Imediata de Catálogo & Responsividade Lateral
