@@ -76,7 +76,13 @@ async fn pg_connect(
     let (client, connection) = cfg
         .connect(tokio_postgres::NoTls)
         .await
-        .map_err(|e| format!("PostgreSQL erro de conexão: {e}"))?;
+        .map_err(|e| {
+            if let Some(db_err) = e.as_db_error() {
+                format!("PostgreSQL erro ({}): {}", db_err.code().code(), db_err.message())
+            } else {
+                format!("PostgreSQL erro de conexão: {e}")
+            }
+        })?;
     tokio::spawn(async move {
         if let Err(e) = connection.await {
             tracing::warn!("PostgreSQL connection task ended: {e}");

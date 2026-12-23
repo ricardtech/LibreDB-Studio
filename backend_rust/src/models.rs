@@ -1,5 +1,29 @@
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
+
+fn deserialize_null_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    T: Default + Deserialize<'de>,
+    D: Deserializer<'de>,
+{
+    let opt = Option::deserialize(deserializer)?;
+    Ok(opt.unwrap_or_default())
+}
+
+fn deserialize_ssl<'de, D>(deserializer: D) -> Result<bool, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let opt = Option::<Value>::deserialize(deserializer)?;
+    Ok(match opt {
+        Some(Value::Bool(b)) => b,
+        Some(Value::Object(map)) => map
+            .get("enabled")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
+        _ => false,
+    })
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -8,17 +32,22 @@ pub struct DatabaseConnection {
     pub name: String,
     #[serde(rename = "type")]
     pub db_type: String, // postgres | mysql | mariadb | sqlite | clickhouse | redis
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_null_default")]
     pub host: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_null_default")]
     pub port: u16,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_null_default")]
     pub database: String,
-    #[serde(default)]
+    #[serde(
+        rename = "user",
+        alias = "username",
+        default,
+        deserialize_with = "deserialize_null_default"
+    )]
     pub username: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_null_default")]
     pub password: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_ssl")]
     pub ssl: bool,
     #[serde(default)]
     pub connection_string: Option<String>,
@@ -26,7 +55,7 @@ pub struct DatabaseConnection {
     pub color: Option<String>,
     #[serde(default)]
     pub group: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_null_default")]
     pub read_only: bool,
     #[serde(default)]
     pub created_at: Option<String>,

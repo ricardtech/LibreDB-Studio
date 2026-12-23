@@ -6,6 +6,20 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [3.0.5] - 22/12/2026
+
+### Corrigido (Descriptografia `v1` AES-256-GCM, `user_storage` & Campo `user`)
+- **Campo `user` vs `username` & `ssl` (`backend_rust/src/models.rs`):**
+  - `DatabaseConnection` agora usa `#[serde(rename = "user", alias = "username")]` e desserializadores tolerantes a `null` (`deserialize_null_default`, `deserialize_ssl` aceitando `bool`, objeto `{ enabled }` ou `null`). Antes `user` era ignorado (ficando vazio) e `ssl: null` fazia falhar a desserialização de conexões.
+- **Compatibilidade com `user_storage` & Descriptografia `v1` AES-256-GCM (`backend_rust/src/storage.rs`, `routes.rs`):**
+  - `StorageService` agora lê conexões e coleções da tabela `user_storage` (gravada pela versão original Node.js) além de `collections`/`connections`.
+  - Implementada descriptografia `v1:<iv>:<ciphertext+tag>` (AES-256-GCM + HKDF-SHA256 com `STORAGE_ENCRYPTION_KEY` ou `JWT_SECRET` e info `libredb-studio/storage-encryption/v1`) para `password` e `connectionString`, eliminando o envio de texto cifrado ao PostgreSQL (`db error`).
+- **Diagnóstico Real de Erros PostgreSQL (`backend_rust/src/db_engine.rs`):**
+  - `pg_connect` agora extrai `e.as_db_error()` para exibir código e mensagem reais do PostgreSQL em vez de `"db error"`.
+
+### 📊 Métricas de Código (`backend_rust/`)
+- **Total (`backend_rust/`)**: **3.217 linhas** de código em **6 arquivos-fonte** (`6` `.rs`).
+
 ## [3.0.4] - 22/12/2026
 
 ### Corrigido (Crash no Painel Admin, Conexão PostgreSQL & Contratos de API)

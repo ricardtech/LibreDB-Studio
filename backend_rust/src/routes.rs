@@ -83,7 +83,16 @@ fn resolve_conn(
     conn: Option<DatabaseConnection>,
     conn_id: Option<&str>,
 ) -> Result<DatabaseConnection, (StatusCode, Json<Value>)> {
-    if let Some(c) = conn {
+    if let Some(mut c) = conn {
+        if c.password.starts_with("v1:") {
+            c.password = crate::storage::decrypt_v1_secret(&c.password);
+        }
+        if let Some(cs) = c.connection_string.as_deref() {
+            if cs.starts_with("v1:") {
+                let dec = crate::storage::decrypt_v1_secret(cs);
+                c.connection_string = if dec.is_empty() { None } else { Some(dec) };
+            }
+        }
         if (c.password.is_empty() || c.password == "••••••••") && !c.id.is_empty() {
             if let Some(saved) = state.storage.get_connection(&c.id) {
                 let mut merged = c;
