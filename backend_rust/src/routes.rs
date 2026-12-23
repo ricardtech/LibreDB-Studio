@@ -192,8 +192,24 @@ async fn connections_managed_handler() -> impl IntoResponse {
     Json(json!({ "connections": [] }))
 }
 
-async fn connections_policy_handler() -> impl IntoResponse {
-    Json(json!({ "allowed": true, "restricted": false }))
+async fn connections_policy_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    Json(json!({ "customConnections": true })).into_response()
+}
+
+async fn agent_config_handler(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    if let Err(code) = state.auth.extract_user(&headers) {
+        return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
+    }
+    Json(json!({ "enabled": false })).into_response()
 }
 
 async fn db_health_post_handler(
@@ -1151,6 +1167,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/storage/{collection}", put(storage_put_collection_handler))
         .route("/api/connections/managed", get(connections_managed_handler))
         .route("/api/connections/policy", get(connections_policy_handler))
+        .route("/api/agent/config", get(agent_config_handler))
         .route("/api/db/health", get(health_handler).post(db_health_post_handler))
         .route("/api/db/provider-meta", post(provider_meta_handler))
         .route("/api/db/test-connection", post(test_connection_handler))

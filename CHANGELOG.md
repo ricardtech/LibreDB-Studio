@@ -6,6 +6,16 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [3.0.6] - 22/12/2026
+
+### Corrigido (Política de Conexões `customConnections` & Visibilidade dos Bancos)
+- **`GET /api/connections/policy` (`backend_rust/src/routes.rs`):** Corrigido retorno para `{ "customConnections": true }` (antes retornava `{ "allowed": true, "restricted": false }`, fazendo `connectionsUnderPolicy` no frontend filtrar e ocultar todas as conexões cadastradas).
+- **`GET /api/agent/config` (`backend_rust/src/routes.rs`):** Adicionada rota autenticada retornando `{ "enabled": false }`, eliminando erros 404 no console.
+- **Diagnóstico (`src/app/error.tsx`):** Exibição explícita de `error.message` na tela de erro caso ocorra alguma exceção no navegador.
+
+### 📊 Métricas de Código (`backend_rust/`)
+- **Total (`backend_rust/`)**: **3.232 linhas** de código em **6 arquivos-fonte** (`6` `.rs`).
+
 ## [3.0.5] - 22/12/2026
 
 ### Corrigido (Descriptografia `v1` AES-256-GCM, `user_storage` & Campo `user`)
