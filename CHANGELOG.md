@@ -6,6 +6,20 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [3.1.0] - 23/12/2026
+
+### Corrigido (PostgreSQL `toLocaleString`, ClickHouse Tabelas & Redis `e.split`)
+- **Crash ao clicar em tabelas (`Cannot read properties of null (reading 'toLocaleString')`):**
+  - `DatabaseObject` (`backend_rust/src/models.rs`) agora usa `#[serde(skip_serializing_if = "Option::is_none")]` em `schema`, `row_count` e `size_bytes`, omitindo campos ausentes em vez de enviar `null` para `TreeRow.tsx` / `detailed-object.ts`.
+- **ClickHouse sem tabelas visíveis (`backend_rust/src/db_engine.rs`, `routes.rs`):**
+  - `list_containers` marca `isSessionDefault` no banco configurado da conexão (`conn.database`, ex: `aptabase_events`) em vez de forçar `"default"`.
+  - `list_objects` lista tabelas de todos os bancos não-sistema (`system.tables`) quando nenhum filtro específico é passado, e `objects_inventory_handler` retorna `defaultContainer` correspondente a `conn.database`.
+- **Redis (`e.split is not a function`):**
+  - `POST /api/db/keys/scan` (`redis_scan_handler` em `backend_rust/src/routes.rs`) agora retorna `keys` como array de strings (`string[]`), `cursor: "0"` e `hasMore: false`, compatível com `KeyBrowser.tsx` / `tree.ts`.
+
+### 📊 Métricas de Código (`backend_rust/`)
+- **Total (`backend_rust/`)**: **3.432 linhas** de código em **6 arquivos-fonte** (`6` `.rs`).
+
 ## [3.0.9] - 23/12/2026
 
 ### Corrigido (`provider-meta` `db_type` real & `resolve_conn` completo)

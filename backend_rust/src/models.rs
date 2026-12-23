@@ -148,9 +148,12 @@ pub struct ContainerItem {
 pub struct DatabaseObject {
     pub path: Vec<String>,
     pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub schema: Option<String>,
     pub kind: String, // table | view | database | schema | function
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub row_count: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub size_bytes: Option<i64>,
 }
 

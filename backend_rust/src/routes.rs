@@ -798,7 +798,10 @@ async fn redis_scan_handler(
     )
     .await
     {
-        Ok(keys) => Json(json!({ "keys": keys })).into_response(),
+        Ok(keys) => {
+            let key_names: Vec<String> = keys.into_iter().map(|k| k.key).collect();
+            Json(json!({ "keys": key_names, "cursor": "0", "hasMore": false })).into_response()
+        }
         Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
     }
 }
@@ -1170,7 +1173,11 @@ async fn objects_inventory_handler(
                 .collect();
             let default_container = match conn.db_type.as_str() {
                 "postgres" => vec!["public"],
-                "clickhouse" => vec!["default"],
+                "clickhouse" => vec![if conn.database.is_empty() {
+                    "default"
+                } else {
+                    conn.database.as_str()
+                }],
                 "sqlite" => vec!["main"],
                 _ => vec![conn.database.as_str()],
             };

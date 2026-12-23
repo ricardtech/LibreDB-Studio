@@ -757,6 +757,11 @@ pub async fn list_containers(
                 None,
             )
             .await?;
+            let default_db = if conn.database.trim().is_empty() {
+                "default"
+            } else {
+                conn.database.trim()
+            };
             let list: Vec<ContainerItem> = res
                 .rows
                 .into_iter()
@@ -764,7 +769,7 @@ pub async fn list_containers(
                     let name = r.get("name")?.as_str()?.to_string();
                     Some(ContainerItem {
                         path: vec![name.clone()],
-                        is_session_default: if name == "default" { Some(true) } else { None },
+                        is_session_default: if name == default_db { Some(true) } else { None },
                         name,
                         level: 0,
                     })
@@ -904,18 +909,18 @@ pub async fn list_objects(
                 .collect())
         }
         "clickhouse" => {
-            let db = database
-                .filter(|s| !s.trim().is_empty())
-                .unwrap_or(if conn.database.is_empty() {
-                    "default"
-                } else {
-                    &conn.database
-                });
-            let safe_db = db.replace('\'', "");
-            let sql = format!(
-                "SELECT database, name, engine, total_rows, total_bytes FROM system.tables WHERE database = '{safe_db}' ORDER BY name"
-            );
-            let res = execute_query(http, conn, &sql, Some(db), Some(2000), None).await?;
+            let db_filter = database
+                .map(str::trim)
+                .filter(|s| !s.is_empty());
+            let sql = if let Some(db) = db_filter {
+                let safe_db = db.replace('\'', "");
+                format!(
+                    "SELECT database, name, engine, total_rows, total_bytes FROM system.tables WHERE database = '{safe_db}' ORDER BY name"
+                )
+            } else {
+                "SELECT database, name, engine, total_rows, total_bytes FROM system.tables WHERE database NOT IN ('system', 'INFORMATION_SCHEMA', 'information_schema') ORDER BY database, name".to_string()
+            };
+            let res = execute_query(http, conn, &sql, db_filter, Some(2000), None).await?;
             Ok(res
                 .rows
                 .into_iter()
