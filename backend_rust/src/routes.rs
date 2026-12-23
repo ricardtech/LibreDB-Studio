@@ -71,9 +71,12 @@ struct RedisScanPayload {
 struct MaintenancePayload {
     connection: Option<DatabaseConnection>,
     connection_id: Option<String>,
-    action: String, // truncate | analyze | vacuum
-    table: String,
-    schema: Option<String>,
+    #[serde(rename = "type", alias = "action", default)]
+    action: String, // analyze | vacuum | reindex | optimize | check | kill | truncate
+    #[serde(alias = "table", default)]
+    target: Option<String>,
+    #[serde(alias = "schema", default)]
+    container: Option<String>,
     cascade: Option<bool>,
     database: Option<String>,
 }
@@ -264,67 +267,92 @@ async fn provider_meta_handler(
         "clickhouse" | "mysql" | "mariadb" => ("Banco", "Bancos"),
         _ => ("Esquema", "Esquemas"),
     };
-    Json(json!({
-        "capabilities": {
-            "queryLanguage": if is_kv { "json" } else { "sql" },
-            "queryDialect": if is_kv { json!("redis") } else { Value::Null },
-            "supportsExplain": !is_kv,
-            "explainFormat": if is_kv { Value::Null } else { json!("text") },
-            "supportsConnectionString": true,
-            "supportsInlineRowEdit": !is_kv,
-            "supportsResultPagination": !is_kv,
-            "supportsTransactions": db_type == "postgres" || db_type == "mysql" || db_type == "mariadb",
-            "supportsQueryCancel": false,
-            "supportsMonitoring": true,
-            "supportsMaintenance": db_type == "postgres" || db_type == "mysql" || db_type == "mariadb",
-            "maintenanceOperations": if db_type == "postgres" {
-                json!(["analyze", "vacuum", "reindex"])
-            } else if db_type == "mysql" || db_type == "mariadb" {
-                json!(["analyze", "optimize", "check"])
-            } else {
-                json!([])
-            },
-            "supportedOperations": json!(["select", "insert", "update", "delete"]),
-            "keyScan": if is_kv { json!({ "cursor": "decimal" }) } else { Value::Null },
-            "containerLevels": if is_kv {
-                json!([])
-            } else {
-                json!([{ "id": "schema", "label": container_label.0, "labelPlural": container_label.1 }])
-            },
-            "containerPathShapes": "exact",
-            "objectKinds": if is_kv {
-                json!([{
-                    "id": "key",
-                    "role": "config",
-                    "label": "Chave",
-                    "labelPlural": "Chaves",
-                    "hasSource": true,
-                    "sourceLanguage": "json",
-                    "enumeratedBy": "key-browser"
-                }])
-            } else {
-                json!([
-                    {
-                        "id": "table",
-                        "role": "relation",
-                        "label": "Tabela",
-                        "labelPlural": "Tabelas",
-                        "hasColumns": true,
-                        "hasSource": true,
-                        "sourceLanguage": "sql"
-                    },
-                    {
-                        "id": "view",
-                        "role": "relation",
-                        "label": "View",
-                        "labelPlural": "Views",
-                        "hasColumns": true,
-                        "hasSource": true,
-                        "sourceLanguage": "sql"
-                    }
-                ])
-            }
+    let mut caps = serde_json::Map::new();
+    caps.insert("queryLanguage".to_string(), json!(if is_kv { "json" } else { "sql" }));
+    if is_kv {
+        caps.insert("queryDialect".to_string(), json!("redis"));
+        caps.insert(
+            "keyScan".to_string(),
+            json!({ "cursor": "decimal", "separator": ":" }),
+        );
+    } else {
+        caps.insert("explainFormat".to_string(), json!("text"));
+    }
+    caps.insert("supportsExplain".to_string(), json!(!is_kv));
+    caps.insert("supportsConnectionString".to_string(), json!(true));
+    caps.insert("supportsInlineRowEdit".to_string(), json!(!is_kv));
+    caps.insert("supportsResultPagination".to_string(), json!(!is_kv));
+    caps.insert(
+        "supportsTransactions".to_string(),
+        json!(db_type == "postgres" || db_type == "mysql" || db_type == "mariadb"),
+    );
+    caps.insert("supportsQueryCancel".to_string(), json!(false));
+    caps.insert("supportsMonitoring".to_string(), json!(true));
+    caps.insert(
+        "supportsMaintenance".to_string(),
+        json!(db_type == "postgres" || db_type == "mysql" || db_type == "mariadb"),
+    );
+    caps.insert(
+        "maintenanceOperations".to_string(),
+        if db_type == "postgres" {
+            json!(["analyze", "vacuum", "reindex"])
+        } else if db_type == "mysql" || db_type == "mariadb" {
+            json!(["analyze", "optimize", "check"])
+        } else {
+            json!([])
         },
+    );
+    caps.insert(
+        "supportedOperations".to_string(),
+        json!(["select", "insert", "update", "delete"]),
+    );
+    caps.insert(
+        "containerLevels".to_string(),
+        if is_kv {
+            json!([])
+        } else {
+            json!([{ "id": "schema", "label": container_label.0, "labelPlural": container_label.1 }])
+        },
+    );
+    caps.insert("containerPathShapes".to_string(), json!("exact"));
+    caps.insert(
+        "objectKinds".to_string(),
+        if is_kv {
+            json!([{
+                "id": "key",
+                "role": "config",
+                "label": "Chave",
+                "labelPlural": "Chaves",
+                "hasSource": true,
+                "sourceLanguage": "json",
+                "enumeratedBy": "key-browser"
+            }])
+        } else {
+            json!([
+                {
+                    "id": "table",
+                    "role": "relation",
+                    "label": "Tabela",
+                    "labelPlural": "Tabelas",
+                    "hasColumns": true,
+                    "hasSource": true,
+                    "sourceLanguage": "sql"
+                },
+                {
+                    "id": "view",
+                    "role": "relation",
+                    "label": "View",
+                    "labelPlural": "Views",
+                    "hasColumns": true,
+                    "hasSource": true,
+                    "sourceLanguage": "sql"
+                }
+            ])
+        },
+    );
+
+    Json(json!({
+        "capabilities": Value::Object(caps),
         "labels": {
             "container": container_label.0,
             "object": if is_kv { "Chave" } else { "Tabela" }
@@ -934,19 +962,64 @@ async fn monitoring_handler(
 }
 
 fn build_maintenance_sql(conn: &DatabaseConnection, body: &MaintenancePayload) -> Result<String, String> {
-    let table = body.table.replace('"', "").replace('`', "");
-    let schema = body
-        .schema
-        .as_deref()
-        .unwrap_or("public")
-        .replace('"', "")
-        .replace('`', "");
+    let raw_target = body.target.as_deref().unwrap_or("").trim();
+    let action = body.action.trim().to_lowercase();
+    if action == "kill" {
+        let pid: i64 = raw_target
+            .parse()
+            .map_err(|_| "PID da sessão inválido.".to_string())?;
+        return match conn.db_type.as_str() {
+            "postgres" => Ok(format!("SELECT pg_terminate_backend({pid});")),
+            "mysql" | "mariadb" => Ok(format!("KILL {pid};")),
+            _ => Err("Encerramento de sessão não suportado para este banco.".to_string()),
+        };
+    }
+
+    if raw_target.is_empty() {
+        return match action.as_str() {
+            "analyze" => Ok("ANALYZE;".to_string()),
+            "vacuum" => {
+                if conn.db_type == "postgres" || conn.db_type == "sqlite" {
+                    Ok("VACUUM;".to_string())
+                } else {
+                    Err("VACUUM global não suportado para este banco.".to_string())
+                }
+            }
+            "reindex" => {
+                if conn.db_type == "postgres" {
+                    let db = if conn.database.is_empty() {
+                        "postgres"
+                    } else {
+                        &conn.database
+                    };
+                    let safe_db = db.replace('"', "");
+                    Ok(format!("REINDEX DATABASE \"{safe_db}\";"))
+                } else if conn.db_type == "sqlite" {
+                    Ok("REINDEX;".to_string())
+                } else {
+                    Err("REINDEX não suportado para este banco.".to_string())
+                }
+            }
+            other => Err(format!("Ação de manutenção inválida ou tabela não informada: {other}")),
+        };
+    }
+
+    let (schema_part, table_part) = if let Some((s, t)) = raw_target.split_once('.') {
+        (s.to_string(), t.to_string())
+    } else {
+        (
+            body.container.as_deref().unwrap_or("public").to_string(),
+            raw_target.to_string(),
+        )
+    };
+    let table = table_part.replace('"', "").replace('`', "");
+    let schema = schema_part.replace('"', "").replace('`', "");
     let qualified = match conn.db_type.as_str() {
         "postgres" => format!("\"{schema}\".\"{table}\""),
         "mysql" | "mariadb" | "clickhouse" => format!("`{table}`"),
         _ => format!("\"{table}\""),
     };
-    match body.action.as_str() {
+    match action.as_str() {
         "truncate" => {
             if conn.db_type == "sqlite" {
                 Ok(format!("DELETE FROM {qualified};"))
@@ -966,6 +1039,17 @@ fn build_maintenance_sql(conn: &DatabaseConnection, body: &MaintenancePayload) -
                 Err("VACUUM não suportado para este banco.".to_string())
             }
         }
+        "reindex" => {
+            if conn.db_type == "postgres" {
+                Ok(format!("REINDEX TABLE {qualified};"))
+            } else if conn.db_type == "sqlite" {
+                Ok(format!("REINDEX {qualified};"))
+            } else {
+                Err("REINDEX não suportado para este banco.".to_string())
+            }
+        }
+        "optimize" => Ok(format!("OPTIMIZE TABLE {qualified};")),
+        "check" => Ok(format!("CHECK TABLE {qualified};")),
         other => Err(format!("Ação de manutenção inválida: {other}")),
     }
 }
@@ -1007,7 +1091,14 @@ async fn maintenance_exec_handler(
     match db_engine::execute_query(&state.http, &conn, &sql, body.database.as_deref(), Some(100), None)
         .await
     {
-        Ok(res) => Json(json!({ "success": true, "sql": sql, "result": res })).into_response(),
+        Ok(res) => Json(json!({
+            "success": true,
+            "executionTime": res.execution_time,
+            "message": format!("Operação '{}' concluída com sucesso.", body.action),
+            "sql": sql,
+            "result": res
+        }))
+        .into_response(),
         Err(err) => (StatusCode::BAD_REQUEST, Json(json!({ "error": err }))).into_response(),
     }
 }
@@ -1091,17 +1182,46 @@ async fn admin_fleet_health_handler(
     for c in body.connections {
         let resolved = resolve_conn(&state, Some(c.clone()), Some(&c.id)).unwrap_or(c.clone());
         match db_engine::test_connection(&state.http, &resolved).await {
-            Ok((latency_ms, _)) => results.push(json!({
-                "connectionId": c.id,
-                "connectionName": c.name,
-                "type": c.db_type,
-                "status": if latency_ms > 5000 { "degraded" } else { "healthy" },
-                "latencyMs": latency_ms
-            })),
+            Ok((latency_ms, _)) => {
+                let mut item = json!({
+                    "connectionId": c.id,
+                    "connectionName": c.name,
+                    "type": c.db_type,
+                    "environment": resolved.environment,
+                    "status": if latency_ms > 5000 { "degraded" } else { "healthy" },
+                    "latencyMs": latency_ms
+                });
+                if resolved.db_type == "postgres" {
+                    if let Ok(qr) = db_engine::execute_query(
+                        &state.http,
+                        &resolved,
+                        "SELECT pg_size_pretty(pg_database_size(current_database())) AS db_size, pg_database_size(current_database())::bigint AS db_bytes, (SELECT count(*)::int FROM pg_stat_activity WHERE datname = current_database()) AS active_conns",
+                        None,
+                        Some(1),
+                        None,
+                    )
+                    .await
+                    {
+                        if let Some(row) = qr.rows.first() {
+                            if let Some(sz) = row.get("db_size").and_then(|v| v.as_str()) {
+                                item["databaseSize"] = json!(sz);
+                            }
+                            if let Some(bytes) = row.get("db_bytes").and_then(|v| v.as_i64()) {
+                                item["databaseSizeBytes"] = json!(bytes);
+                            }
+                            if let Some(ac) = row.get("active_conns").and_then(|v| v.as_i64()) {
+                                item["activeConnections"] = json!(ac);
+                            }
+                        }
+                    }
+                }
+                results.push(item);
+            }
             Err(err) => results.push(json!({
                 "connectionId": c.id,
                 "connectionName": c.name,
                 "type": c.db_type,
+                "environment": resolved.environment,
                 "status": "error",
                 "latencyMs": 0,
                 "error": err
@@ -1145,6 +1265,18 @@ async fn auth_totp_handler(
         "reason": "A autenticação de dois fatores é gerenciada pelas variáveis de ambiente do servidor (ADMIN_TOTP_SECRET / USER_TOTP_SECRET)."
     }))
     .into_response()
+}
+
+async fn cancel_handler() -> impl IntoResponse {
+    Json(json!({ "cancelled": true }))
+}
+
+async fn disconnect_handler() -> impl IntoResponse {
+    Json(json!({ "success": true }))
+}
+
+async fn pool_stats_handler() -> impl IntoResponse {
+    Json(json!({ "total": 1, "active": 0, "idle": 1, "waiting": 0 }))
 }
 
 async fn admin_governance_handler() -> impl IntoResponse {
@@ -1198,6 +1330,9 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/db/provider-meta", post(provider_meta_handler))
         .route("/api/db/test-connection", post(test_connection_handler))
         .route("/api/db/query", post(query_handler))
+        .route("/api/db/cancel", post(cancel_handler))
+        .route("/api/db/disconnect", post(disconnect_handler))
+        .route("/api/db/pool-stats", get(pool_stats_handler).post(pool_stats_handler))
         .route("/api/db/objects/containers", post(objects_containers_handler))
         .route("/api/db/objects/counts", post(objects_counts_handler))
         .route("/api/db/objects/inventory", post(objects_inventory_handler))

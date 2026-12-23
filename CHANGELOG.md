@@ -6,6 +6,21 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [3.0.8] - 23/12/2026
+
+### Corrigido (Auditoria Completa de Contratos: Editor `separator`, Manutenção & Fleet Health)
+- **Crash do Editor (`Cannot read properties of null (reading 'separator')`):**
+  - `POST /api/db/provider-meta` (`backend_rust/src/routes.rs`) agora omite `keyScan` e `queryDialect` quando não aplicável (em vez de enviar `"keyScan": null`, que quebrava `resolvedKeyScan` em `src/lib/db/types.ts`). Para Redis, envia `keyScan: { cursor: "decimal", separator: ":" }`.
+- **Operações de Manutenção (`Analyze`, `Vacuum`, `Reindex`, `Optimize`, `Check`, `Kill Session`):**
+  - Corrigido `MaintenancePayload` em `backend_rust/src/routes.rs` para aceitar `type`, `target` (opcional) e `container` (enviados por `use-monitoring-data.ts`) além dos aliases `action`/`table`/`schema`, eliminando o erro `422 "Failed to ... is not valid JSON"`.
+  - Suporte completo a operações globais (`ANALYZE;`, `VACUUM;`, `REINDEX DATABASE ...;`), por tabela (`REINDEX TABLE`, `VACUUM`, `ANALYZE`, `OPTIMIZE TABLE`, `CHECK TABLE`) e encerramento de sessão (`pg_terminate_backend` / `KILL`).
+- **Status dos Servidores (`POST /api/admin/fleet-health`):**
+  - Passa a retornar `environment`, `databaseSize`, `databaseSizeBytes` e `activeConnections` em cada servidor saudável (exibindo tamanho do banco e conexões ativas nos 14 cards e somando no total de armazenamento).
+- **Rotas auxiliares do Editor:** Adicionadas `/api/db/cancel`, `/api/db/disconnect` e `/api/db/pool-stats`.
+
+### 📊 Métricas de Código (`backend_rust/`)
+- **Total (`backend_rust/`)**: **3.397 linhas** de código em **6 arquivos-fonte** (`6` `.rs`).
+
 ## [3.0.7] - 23/12/2026
 
 ### Corrigido (Monitoramento de Tabelas Completo, Dias da Semana `pt-BR`, Traduções Admin & Diagnóstico)

@@ -54,6 +54,8 @@ pub struct DatabaseConnection {
     #[serde(default)]
     pub color: Option<String>,
     #[serde(default)]
+    pub environment: Option<String>,
+    #[serde(default)]
     pub group: Option<String>,
     #[serde(default, deserialize_with = "deserialize_null_default")]
     pub read_only: bool,
