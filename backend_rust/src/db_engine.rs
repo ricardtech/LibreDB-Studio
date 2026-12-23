@@ -23,31 +23,58 @@ fn is_read_query(sql: &str) -> bool {
         || trimmed.starts_with("PRAGMA")
 }
 
-fn pg_host_conn_str(conn: &DatabaseConnection, db_override: Option<&str>) -> String {
-    if let Some(cs) = conn.connection_string.as_deref().filter(|s| !s.trim().is_empty()) {
-        return cs.trim().to_string();
+fn pg_build_config(
+    conn: &DatabaseConnection,
+    db_override: Option<&str>,
+) -> Result<tokio_postgres::Config, String> {
+    if let Some(cs) = conn
+        .connection_string
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        let mut cfg: tokio_postgres::Config = cs
+            .parse()
+            .map_err(|e| format!("PostgreSQL erro de configuração: {e}"))?;
+        if let Some(db) = db_override.map(str::trim).filter(|s| !s.is_empty()) {
+            cfg.dbname(db);
+        }
+        return Ok(cfg);
     }
     let port = if conn.port == 0 { 5432 } else { conn.port };
     let db = db_override
-        .filter(|s| !s.trim().is_empty())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
         .unwrap_or(if conn.database.is_empty() {
             "postgres"
         } else {
             &conn.database
         });
-    let host = if conn.host.is_empty() { "localhost" } else { &conn.host };
-    format!(
-        "host={} port={} user={} password={} dbname={}",
-        host, port, conn.username, conn.password, db
-    )
+    let host = if conn.host.trim().is_empty() {
+        "localhost"
+    } else {
+        conn.host.trim()
+    };
+    let mut cfg = tokio_postgres::Config::new();
+    cfg.host(host);
+    cfg.port(port);
+    if !conn.username.is_empty() {
+        cfg.user(&conn.username);
+    }
+    if !conn.password.is_empty() {
+        cfg.password(&conn.password);
+    }
+    cfg.dbname(db);
+    Ok(cfg)
 }
 
 async fn pg_connect(
     conn: &DatabaseConnection,
     db_override: Option<&str>,
 ) -> Result<tokio_postgres::Client, String> {
-    let cfg = pg_host_conn_str(conn, db_override);
-    let (client, connection) = tokio_postgres::connect(&cfg, tokio_postgres::NoTls)
+    let cfg = pg_build_config(conn, db_override)?;
+    let (client, connection) = cfg
+        .connect(tokio_postgres::NoTls)
         .await
         .map_err(|e| format!("PostgreSQL erro de conexão: {e}"))?;
     tokio::spawn(async move {

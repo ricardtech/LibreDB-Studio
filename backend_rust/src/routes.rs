@@ -84,10 +84,13 @@ fn resolve_conn(
     conn_id: Option<&str>,
 ) -> Result<DatabaseConnection, (StatusCode, Json<Value>)> {
     if let Some(c) = conn {
-        if c.password.is_empty() && !c.id.is_empty() {
+        if (c.password.is_empty() || c.password == "••••••••") && !c.id.is_empty() {
             if let Some(saved) = state.storage.get_connection(&c.id) {
                 let mut merged = c;
                 merged.password = saved.password;
+                if merged.connection_string.as_deref().unwrap_or("").is_empty() {
+                    merged.connection_string = saved.connection_string;
+                }
                 return Ok(merged);
             }
         }
@@ -1069,6 +1072,9 @@ async fn admin_accounts_get_handler(
             "email": state.auth.admin_email,
             "name": state.auth.admin_email,
             "role": "admin",
+            "disabled": false,
+            "totpEnabled": false,
+            "passkeys": 0,
             "source": "env",
             "createdAt": "2026-01-01T00:00:00Z"
         }]
@@ -1084,14 +1090,14 @@ async fn auth_totp_handler(
         return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
     }
     Json(json!({
-        "enrolled": false,
-        "enabled": false
+        "available": false,
+        "reason": "A autenticação de dois fatores é gerenciada pelas variáveis de ambiente do servidor (ADMIN_TOTP_SECRET / USER_TOTP_SECRET)."
     }))
     .into_response()
 }
 
 async fn admin_governance_handler() -> impl IntoResponse {
-    Json(json!({ "enabled": false }))
+    Json(json!({ "governance": null }))
 }
 
 async fn admin_audit_handler() -> impl IntoResponse {
@@ -1099,7 +1105,14 @@ async fn admin_audit_handler() -> impl IntoResponse {
 }
 
 async fn admin_discovery_handler() -> impl IntoResponse {
-    Json(json!({ "discovered": [] }))
+    Json(json!({
+        "discovery": null,
+        "kubernetesDiscovery": null
+    }))
+}
+
+async fn admin_seed_sources_handler() -> impl IntoResponse {
+    Json(json!({ "sources": [] }))
 }
 
 pub fn build_router(state: AppState) -> Router {
@@ -1118,6 +1131,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/admin/governance", get(admin_governance_handler))
         .route("/api/admin/audit", get(admin_audit_handler))
         .route("/api/admin/discovery", get(admin_discovery_handler))
+        .route("/api/admin/seed-sources", get(admin_seed_sources_handler))
         .route("/api/storage/config", get(storage_config_handler))
         .route("/api/storage", get(storage_all_handler))
         .route("/api/storage/connections", get(list_connections_handler).post(upsert_connection_handler))

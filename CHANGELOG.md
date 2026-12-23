@@ -6,6 +6,20 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [3.0.4] - 22/12/2026
+
+### Corrigido (Crash no Painel Admin, Conexão PostgreSQL & Contratos de API)
+- **PostgreSQL `invalid configuration` & Senha Redigida (`backend_rust/src/db_engine.rs`, `backend_rust/src/routes.rs`):**
+  - Substituída a montagem por string (`format!("host=... password=...")`) por `tokio_postgres::Config::new()` via métodos tipados (`.host()`, `.port()`, `.user()`, `.password()`, `.dbname()`), eliminando falhas de parsing (`invalid configuration`) com senhas vazias, espaços ou caracteres especiais.
+  - `resolve_conn` agora restaura a senha e `connection_string` originais do banco local também quando recebe o marcador redigido `"••••••••"`.
+- **Crash no Painel Administrativo (`Visão Geral` — `Admin Dashboard Error`):**
+  - `GET /api/admin/discovery` agora retorna `{ discovery: null, kubernetesDiscovery: null }` (antes retornava `{ discovered: [] }`, causando `TypeError: Cannot read properties of undefined (reading 'state')` em `PlatformDiscoveryCard.tsx`).
+  - `GET /api/admin/governance` retorna `{ governance: null }`, adicionada rota `GET /api/admin/seed-sources` retornando `{ sources: [] }`, `GET /api/admin/accounts` inclui `disabled`, `totpEnabled` e `passkeys`, e `GET /api/auth/totp` retorna `{ available: false, reason }`.
+- **Tradução `pt-BR`:** Traduzido `src/app/admin/error.tsx` (*Erro no Painel Administrativo*).
+
+### 📊 Métricas de Código (`backend_rust/`)
+- **Total (`backend_rust/`)**: **3.054 linhas** de código em **6 arquivos-fonte** (`6` `.rs`).
+
 ## [3.0.3] - 22/12/2026
 
 ### Traduzido (100% `pt-BR` em Todas as Páginas e Componentes — 32 Arquivos, 229 Traduções)

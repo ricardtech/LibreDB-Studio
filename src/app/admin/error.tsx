@@ -11,17 +11,17 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface text-fg">
       <div className="max-w-md text-center px-6">
-        <h1 className="text-xl font-semibold mb-2">Admin Dashboard Error</h1>
+        <h1 className="text-xl font-semibold mb-2">Erro no Painel Administrativo</h1>
         <p className="text-fg-tertiary mb-6 text-sm">
-          The admin dashboard encountered an error. You can try again or return to the main studio.
+          O painel administrativo encontrou um erro. Você pode tentar novamente ou voltar ao estúdio principal.
         </p>
-        {error.digest && <p className="text-fg-subtle text-xs mb-4">Error ID: {error.digest}</p>}
+        {error.digest && <p className="text-fg-subtle text-xs mb-4">ID do Erro: {error.digest}</p>}
         <div className="flex gap-3 justify-center">
           <button
             onClick={reset}
             className="px-5 py-2.5 bg-brand-solid hover:bg-brand-solid-active text-white rounded-lg text-sm font-medium transition-colors"
           >
-            Try Again
+            Tentar Novamente
           </button>
           <button
             onClick={() => {
@@ -29,7 +29,7 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
             }}
             className="px-5 py-2.5 border border-edge hover:border-edge-hover text-fg-secondary rounded-lg text-sm font-medium transition-colors"
           >
-            Back to Studio
+            Voltar ao Estúdio
           </button>
         </div>
       </div>
