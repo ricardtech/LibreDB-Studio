@@ -6,6 +6,15 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [3.0.9] - 23/12/2026
+
+### Corrigido (`provider-meta` `db_type` real & `resolve_conn` completo)
+- **`POST /api/db/provider-meta` (`backend_rust/src/routes.rs`):** Ao resolver por `connectionId`, preserva o `db_type` real salvo (`postgres`, `mysql`, `mariadb`, `clickhouse`, `redis`, `sqlite`) em vez de converter para `"sql"` — habilitando efetivamente `supportsMaintenance: true` e `maintenanceOperations` (`analyze`, `vacuum`, `reindex`) nas abas **Tabelas** e **Operações**.
+- **`resolve_conn` (`backend_rust/src/routes.rs`):** Passa a mesclar também `host`, `port`, `database`, `username`, `ssl` e `environment` da conexão salva quando omitidos no payload (corrigindo chamadas parciais ao `/api/admin/fleet-health`).
+
+### 📊 Métricas de Código (`backend_rust/`)
+- **Total (`backend_rust/`)**: **3.417 linhas** de código em **6 arquivos-fonte** (`6` `.rs`).
+
 ## [3.0.8] - 23/12/2026
 
 ### Corrigido (Auditoria Completa de Contratos: Editor `separator`, Manutenção & Fleet Health)

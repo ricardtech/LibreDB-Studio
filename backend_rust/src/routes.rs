@@ -96,10 +96,30 @@ fn resolve_conn(
                 c.connection_string = if dec.is_empty() { None } else { Some(dec) };
             }
         }
-        if (c.password.is_empty() || c.password == "••••••••") && !c.id.is_empty() {
+        if (c.password.is_empty() || c.password == "••••••••" || c.host.is_empty())
+            && !c.id.is_empty()
+        {
             if let Some(saved) = state.storage.get_connection(&c.id) {
                 let mut merged = c;
-                merged.password = saved.password;
+                if merged.password.is_empty() || merged.password == "••••••••" {
+                    merged.password = saved.password;
+                }
+                if merged.host.is_empty() {
+                    merged.host = saved.host;
+                    if merged.port == 0 {
+                        merged.port = saved.port;
+                    }
+                    if merged.database.is_empty() {
+                        merged.database = saved.database;
+                    }
+                    if merged.username.is_empty() {
+                        merged.username = saved.username;
+                    }
+                    merged.ssl = merged.ssl || saved.ssl;
+                }
+                if merged.environment.is_none() {
+                    merged.environment = saved.environment;
+                }
                 if merged.connection_string.as_deref().unwrap_or("").is_empty() {
                     merged.connection_string = saved.connection_string;
                 }
@@ -250,16 +270,16 @@ async fn provider_meta_handler(
     if let Err(code) = state.auth.extract_user(&headers) {
         return (code, Json(json!({ "error": "Não autenticado" }))).into_response();
     }
+    let saved_db_type = body
+        .connection_id
+        .as_deref()
+        .and_then(|id| state.storage.get_connection(id))
+        .map(|c| c.db_type);
     let db_type = body
         .connection
         .as_ref()
         .map(|c| c.db_type.as_str())
-        .or_else(|| {
-            body.connection_id
-                .as_deref()
-                .and_then(|id| state.storage.get_connection(id))
-                .map(|c| if c.db_type == "redis" { "redis" } else { "sql" })
-        })
+        .or(saved_db_type.as_deref())
         .unwrap_or("postgres");
     let is_kv = db_type == "redis";
     let container_label = match db_type {

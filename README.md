@@ -13,7 +13,7 @@
 <h1 align="center">LibreDB Studio (RicardTech Edition)</h1>
 
 <p align="center">
-  <strong>v3.0.8 (Rust Axum + UI Original 1:1 Estática · 100% pt-BR) — O editor visual e gerenciador de bancos de dados universal que roda ao lado dos seus dados (~15–25 MB RAM).</strong>
+  <strong>v3.0.9 (Rust Axum + UI Original 1:1 Estática · 100% pt-BR) — O editor visual e gerenciador de bancos de dados universal que roda ao lado dos seus dados (~15–25 MB RAM).</strong>
 </p>
 
 <p align="center">
