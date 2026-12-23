@@ -339,11 +339,11 @@ export function MaskingSettings() {
           <div className="flex items-center justify-end gap-3 pt-2 border-t border-hairline">
             <Button variant="outline" size="sm" onClick={handleReset}>
               <RotateCcw className="w-3 h-3 mr-1" />
-              Reset Defaults
+              Restaurar Padrões
             </Button>
             <Button size="sm" onClick={handleSave}>
               <Save strokeWidth={1.5} className="w-3 h-3 mr-1" />
-              Save Config
+              Salvar Configuração
             </Button>
           </div>
         </CardContent>

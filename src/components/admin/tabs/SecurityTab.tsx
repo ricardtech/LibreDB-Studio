@@ -185,14 +185,14 @@ function ThresholdSettings() {
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-fg-secondary">{threshold.label}</span>
                   <span className="text-xs text-fg-subtle uppercase font-bold">
-                    {threshold.direction === "above" ? "Alert when above" : "Alert when below"}
+                    {threshold.direction === "above" ? "Alertar quando acima" : "Alertar quando abaixo"}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className={`text-xs font-bold ${colors.warn}`}>Warning</span>
+                      <span className={`text-xs font-bold ${colors.warn}`}>Aviso</span>
                       <span className="text-xs font-mono text-fg-tertiary">
                         {threshold.warning}
                         {isPercent ? "%" : ""}

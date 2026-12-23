@@ -57,11 +57,11 @@ function RowMenu({ account, actions }: { account: PublicAccount; actions: Accoun
         <DropdownMenuSeparator className="bg-hairline" />
         <DropdownMenuItem data-testid={`role-${account.email}`} onSelect={() => actions.request(account, role)}>
           <UserCog />
-          {role === "make-admin" ? "Make admin" : "Make user"}
+          {role === "make-admin" ? "Tornar admin" : "Tornar usuário"}
         </DropdownMenuItem>
         <DropdownMenuItem data-testid={`password-${account.email}`} onSelect={() => actions.openPassword(account)}>
           <KeyRound />
-          Set password
+          Definir senha
         </DropdownMenuItem>
         {account.totpEnabled ? (
           <DropdownMenuItem
@@ -69,7 +69,7 @@ function RowMenu({ account, actions }: { account: PublicAccount; actions: Accoun
             onSelect={() => actions.request(account, "clear-totp")}
           >
             <ShieldOff />
-            Clear two-factor
+            Limpar dois fatores
           </DropdownMenuItem>
         ) : null}
         {account.passkeys > 0 ? (
@@ -78,12 +78,12 @@ function RowMenu({ account, actions }: { account: PublicAccount; actions: Accoun
             onSelect={() => actions.request(account, "clear-passkeys")}
           >
             <Fingerprint />
-            Remove passkeys
+            Remover chaves de acesso
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem data-testid={`disabled-${account.email}`} onSelect={() => actions.request(account, access)}>
           {access === "enable" ? <UserCheck /> : <UserX />}
-          {access === "enable" ? "Enable account" : "Disable account"}
+          {access === "enable" ? "Ativar conta" : "Desativar conta"}
         </DropdownMenuItem>
         <DropdownMenuSeparator className="bg-hairline" />
         <DropdownMenuItem
@@ -92,7 +92,7 @@ function RowMenu({ account, actions }: { account: PublicAccount; actions: Accoun
           className="text-danger focus:bg-danger-tint/10 focus:text-danger"
         >
           <Trash2 className="text-danger" />
-          Delete account
+          Excluir conta
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

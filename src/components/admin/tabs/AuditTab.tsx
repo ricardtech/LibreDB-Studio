@@ -33,6 +33,7 @@ import { storage } from "@/lib/storage";
 import type { QueryHistoryItem } from "@/lib/types";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { format, subDays, startOfDay } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { useEffectiveTheme } from "@/hooks/use-effective-theme";
 import { chartTooltipStyle } from "@/lib/charts/palette";
 import { csvRow } from "@/lib/export/csv";
@@ -524,7 +525,7 @@ function AuditStats() {
         const t = new Date(h.executedAt).getTime();
         return t >= dayStart.getTime() && t < dayEnd.getTime();
       }).length;
-      byDay.push({ day: format(dayStart, "EEE"), count });
+      byDay.push({ day: format(dayStart, "EEE", { locale: ptBR }), count });
     }
 
     // Most active connections

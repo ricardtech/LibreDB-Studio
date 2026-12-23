@@ -6,6 +6,19 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [3.0.7] - 23/12/2026
+
+### Corrigido (Monitoramento de Tabelas Completo, Dias da Semana `pt-BR`, Traduções Admin & Diagnóstico)
+- **Monitoramento -> Tabelas (`backend_rust/src/routes.rs`):**
+  - `POST /api/db/monitoring` (PostgreSQL) agora retorna `tableSize`, `tableSizeBytes`, `indexSize`, `indexSizeBytes`, `bloatRatio` e `lastVacuum` via `pg_stat_user_tables` + `pg_relation_size`/`pg_indexes_size`.
+  - `POST /api/db/provider-meta` agora declara `supportsMaintenance: true` e `maintenanceOperations` (`["analyze", "vacuum", "reindex"]` para PostgreSQL; `["analyze", "optimize", "check"]` para MySQL/MariaDB), reativando os botões de ação por tabela na aba **Tabelas**.
+- **Dias da semana em `pt-BR`:** `OverviewTab.tsx` (*Volume de Consultas*) e `AuditTab.tsx` (*Atividade de Consultas*) agora usam `date-fns/locale/pt-BR` (`format(dayStart, "EEE", { locale: ptBR })`).
+- **Traduções Admin & Segurança:** Traduzidos os textos restantes em `SecurityTab.tsx` (*Alertar quando acima/abaixo*, *Aviso*), `MaskingSettings.tsx` (*Restaurar Padrões*, *Salvar Configuração*), `accounts-table.tsx` (*Tornar admin/usuário*, *Definir senha*, *Ativar/Desativar/Excluir conta*) e `TablesTab.tsx` (*Nunca*, *Analisar*, *Otimizar*, *Reindexar*, *Verificar*).
+- **Diagnóstico (`src/app/error.tsx`):** Exibição explícita de `error.message` na tela de erro caso ocorra qualquer exceção no Editor.
+
+### 📊 Métricas de Código (`backend_rust/`)
+- **Total (`backend_rust/`)**: **3.260 linhas** de código em **6 arquivos-fonte** (`6` `.rs`).
+
 ## [3.0.6] - 22/12/2026
 
 ### Corrigido (Política de Conexões `customConnections` & Visibilidade dos Bancos)

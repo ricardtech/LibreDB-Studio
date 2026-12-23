@@ -21,6 +21,7 @@ import {
 } from "@/lib/types";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar } from "recharts";
 import { format, subDays, startOfDay } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import {
   Activity,
   RefreshCw,
@@ -118,7 +119,7 @@ function formatRelativeTime(date: Date | string) {
   const then = new Date(date).getTime();
   const diff = Math.max(0, now - then);
   const secs = Math.floor(diff / 1000);
-  if (secs < 60) return "just now";
+  if (secs < 60) return "agora mesmo";
   const mins = Math.floor(secs / 60);
   if (mins < 60) return `${mins}m atrás`;
   const hours = Math.floor(mins / 60);
@@ -287,7 +288,7 @@ export function OverviewTab({ user }: OverviewTabProps) {
         return t >= dayStart.getTime() && t < dayEnd.getTime();
       });
       byDay.push({
-        day: format(dayStart, "EEE"),
+        day: format(dayStart, "EEE", { locale: ptBR }),
         success: dayItems.filter((h) => h.status === "success").length,
         fail: dayItems.filter((h) => h.status !== "success").length,
       });

@@ -54,11 +54,11 @@ import { PanelUnavailable } from "../PanelUnavailable";
  * `perEntity: false` and are filtered out here (#496).
  */
 const MAINTENANCE_ACTIONS: { type: MaintenanceType; label: string; Icon: LucideIcon; className: string }[] = [
-  { type: "analyze", label: "Analyze", Icon: Search, className: "h-6 w-6 sm:h-8 sm:w-8" },
+  { type: "analyze", label: "Analisar", Icon: Search, className: "h-6 w-6 sm:h-8 sm:w-8" },
   { type: "vacuum", label: "Vacuum", Icon: RefreshCw, className: "h-6 w-6 sm:h-8 sm:w-8" },
-  { type: "optimize", label: "Optimize", Icon: Wrench, className: "h-6 w-6 sm:h-8 sm:w-8" },
-  { type: "reindex", label: "Reindex", Icon: Zap, className: "h-6 w-6 sm:h-8 sm:w-8 hidden sm:inline-flex" },
-  { type: "check", label: "Check", Icon: ShieldCheck, className: "h-6 w-6 sm:h-8 sm:w-8 hidden sm:inline-flex" },
+  { type: "optimize", label: "Otimizar", Icon: Wrench, className: "h-6 w-6 sm:h-8 sm:w-8" },
+  { type: "reindex", label: "Reindexar", Icon: Zap, className: "h-6 w-6 sm:h-8 sm:w-8 hidden sm:inline-flex" },
+  { type: "check", label: "Verificar", Icon: ShieldCheck, className: "h-6 w-6 sm:h-8 sm:w-8 hidden sm:inline-flex" },
 ];
 
 /** One per-row control: a `MAINTENANCE_ACTIONS` entry, or a declared operation outside `MaintenanceType` (spec 3.11). */
@@ -95,7 +95,7 @@ function formatNumber(n: number): string {
  * rest get the dash this table already uses for a cell it cannot fill (`indexSize`).
  */
 function formatVacuumDate(date: Date | undefined, vacuumSupported: boolean): string {
-  if (!date) return vacuumSupported ? "Never" : "-";
+  if (!date) return vacuumSupported ? "Nunca" : "-";
   return new Date(date).toLocaleDateString();
 }
 

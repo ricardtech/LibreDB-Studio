@@ -276,6 +276,15 @@ async fn provider_meta_handler(
             "supportsTransactions": db_type == "postgres" || db_type == "mysql" || db_type == "mariadb",
             "supportsQueryCancel": false,
             "supportsMonitoring": true,
+            "supportsMaintenance": db_type == "postgres" || db_type == "mysql" || db_type == "mariadb",
+            "maintenanceOperations": if db_type == "postgres" {
+                json!(["analyze", "vacuum", "reindex"])
+            } else if db_type == "mysql" || db_type == "mariadb" {
+                json!(["analyze", "optimize", "check"])
+            } else {
+                json!([])
+            },
+            "supportedOperations": json!(["select", "insert", "update", "delete"]),
             "keyScan": if is_kv { json!({ "cursor": "decimal" }) } else { Value::Null },
             "containerLevels": if is_kv {
                 json!([])
@@ -762,7 +771,7 @@ async fn monitoring_handler(
     let (sessions_sql, tables_sql) = match conn.db_type.as_str() {
         "postgres" => (
             "SELECT pid, usename AS user, datname AS database, state, left(query, 120) AS query, now() - query_start AS duration FROM pg_stat_activity WHERE state IS NOT NULL ORDER BY query_start DESC LIMIT 30",
-            "SELECT schemaname AS schema, relname AS table_name, n_live_tup AS estimated_rows, pg_size_pretty(pg_total_relation_size(relid)) AS total_size FROM pg_stat_user_tables ORDER BY pg_total_relation_size(relid) DESC LIMIT 20",
+            "SELECT schemaname AS schema, relname AS table_name, n_live_tup AS estimated_rows, pg_size_pretty(pg_relation_size(relid)) AS table_size, pg_relation_size(relid)::bigint AS table_size_bytes, pg_size_pretty(pg_indexes_size(relid)) AS index_size, pg_indexes_size(relid)::bigint AS index_size_bytes, COALESCE(ROUND((n_dead_tup::numeric / NULLIF(n_live_tup + n_dead_tup, 0)) * 100, 1)::float8, 0.0) AS bloat_ratio, COALESCE(last_vacuum, last_autovacuum)::text AS last_vacuum FROM pg_stat_user_tables ORDER BY pg_total_relation_size(relid) DESC LIMIT 30",
         ),
         "mysql" | "mariadb" => (
             "SHOW PROCESSLIST",
@@ -813,12 +822,29 @@ async fn monitoring_handler(
             t.rows
                 .iter()
                 .map(|r| {
-                    json!({
-                        "schemaName": r.get("schema").cloned().unwrap_or(json!("public")),
-                        "tableName": r.get("table_name").cloned().unwrap_or(json!("")),
-                        "rowCount": r.get("estimated_rows").cloned().unwrap_or(json!(0)),
-                        "totalSize": r.get("total_size").or_else(|| r.get("size_mb")).cloned().unwrap_or(json!("0 B"))
-                    })
+                    let mut obj = serde_json::Map::new();
+                    obj.insert("schemaName".to_string(), r.get("schema").cloned().unwrap_or(json!("public")));
+                    obj.insert("tableName".to_string(), r.get("table_name").cloned().unwrap_or(json!("")));
+                    obj.insert("rowCount".to_string(), r.get("estimated_rows").cloned().unwrap_or(json!(0)));
+                    if let Some(ts) = r.get("table_size").or_else(|| r.get("total_size")).or_else(|| r.get("size_mb")) {
+                        obj.insert("tableSize".to_string(), ts.clone());
+                    }
+                    if let Some(tsb) = r.get("table_size_bytes").filter(|v| !v.is_null()) {
+                        obj.insert("tableSizeBytes".to_string(), tsb.clone());
+                    }
+                    if let Some(is) = r.get("index_size").filter(|v| !v.is_null()) {
+                        obj.insert("indexSize".to_string(), is.clone());
+                    }
+                    if let Some(isb) = r.get("index_size_bytes").filter(|v| !v.is_null()) {
+                        obj.insert("indexSizeBytes".to_string(), isb.clone());
+                    }
+                    if let Some(br) = r.get("bloat_ratio").filter(|v| !v.is_null()) {
+                        obj.insert("bloatRatio".to_string(), br.clone());
+                    }
+                    if let Some(lv) = r.get("last_vacuum").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
+                        obj.insert("lastVacuum".to_string(), json!(lv));
+                    }
+                    Value::Object(obj)
                 })
                 .collect()
         })
