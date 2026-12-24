@@ -6,6 +6,17 @@ O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ---
 
+## [3.1.1] - 23/12/2026
+
+### Corrigido (Menu de Contexto 100% `pt-BR` & Contagem de Linhas nas Tabelas PostgreSQL)
+- **Menu de contexto da árvore de objetos (`src/components/object-tree/row-actions.ts`):**
+  - Traduzidas todas as opções para `pt-BR`: *Gerar Consulta*, *Gerar Consulta de Contagem*, *Perfil de Tabela*, *Gerar Código*, *Analisar Tabela*, *Vacuum em Tabela* e *Ver Código-Fonte*.
+- **Contagem de linhas e tamanho por tabela no PostgreSQL (`backend_rust/src/db_engine.rs`):**
+  - `list_objects` (PostgreSQL) agora consulta `pg_stat_user_tables`, `pg_class` e `pg_total_relation_size` para preencher `rowCount` e `sizeBytes` em cada tabela na sidebar (ex.: `357.4K`, `132.0K`), igual ao ClickHouse.
+
+### 📊 Métricas de Código (`backend_rust/`)
+- **Total (`backend_rust/`)**: **3.440 linhas** de código em **6 arquivos-fonte** (`6` `.rs`).
+
 ## [3.1.0] - 23/12/2026
 
 ### Corrigido (PostgreSQL `toLocaleString`, ClickHouse Tabelas & Redis `e.split`)

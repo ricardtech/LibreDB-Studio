@@ -223,7 +223,7 @@ function objectActions(
   if (isRelation && select !== undefined) {
     actions.push({
       id: "generate-select",
-      label: labels?.generateAction ?? "Generate Query",
+      label: labels?.generateAction ?? "Gerar Consulta",
       icon: Funnel,
       run: () => select(object),
     });
@@ -231,7 +231,7 @@ function objectActions(
 
   const count = handlers.onGenerateCount;
   if (isRelation && count !== undefined && offersCountQuery(capabilities)) {
-    actions.push({ id: "generate-count", label: "Generate Count Query", icon: Hash, run: () => count(object) });
+    actions.push({ id: "generate-count", label: "Gerar Consulta de Contagem", icon: Hash, run: () => count(object) });
   }
 
   // Profile asks two engine-wide facts rather than a per-kind one: see the note at the top of
@@ -245,14 +245,14 @@ function objectActions(
     capabilities.tablesAreDerivedGroupings !== true &&
     offersColumnProfiling(capabilities)
   ) {
-    actions.push({ id: "profile", label: `Profile ${kind.label}`, icon: ChartColumn, run: () => profile(object) });
+    actions.push({ id: "profile", label: `Perfil de ${kind.label}`, icon: ChartColumn, run: () => profile(object) });
   }
 
   // Generate Code names the row rather than addressing it, so a derived grouping keeps it
   // (#427); the language gate withholds it where the columns model no stored record (#1085).
   const generateCode = handlers.onGenerateCode;
   if (isRelation && generateCode !== undefined && offersCodeGeneration(capabilities)) {
-    actions.push({ id: "generate-code", label: "Generate Code", icon: Code, run: () => generateCode(object) });
+    actions.push({ id: "generate-code", label: "Gerar Código", icon: Code, run: () => generateCode(object) });
   }
 
   // The kind takes row writes and the engine takes the generator's rows (#1468).
@@ -274,7 +274,7 @@ function objectActions(
     if (analyze.offered) {
       actions.push({
         id: "maintenance-analyze",
-        label: analyze.label ?? labels?.analyzeAction ?? `Analyze ${kind.label}`,
+        label: analyze.label ?? labels?.analyzeAction ?? `Analisar ${kind.label}`,
         icon: Search,
         run: () => maintenance(object),
       });
@@ -286,7 +286,7 @@ function objectActions(
     if (vacuum.offered) {
       actions.push({
         id: "maintenance-vacuum",
-        label: vacuum.label ?? labels?.vacuumAction ?? `Vacuum ${kind.label}`,
+        label: vacuum.label ?? labels?.vacuumAction ?? `Vacuum em ${kind.label}`,
         icon: Trash2,
         run: () => maintenance(object),
       });
@@ -338,7 +338,7 @@ function objectActions(
    */
   const viewSource = handlers.onViewSource;
   if (viewSource !== undefined && kindHasSource(capabilities, kind.id)) {
-    actions.push({ id: "view-source", label: "View Source", icon: FileCode, run: () => viewSource(object) });
+    actions.push({ id: "view-source", label: "Ver Código-Fonte", icon: FileCode, run: () => viewSource(object) });
   }
 
   /*

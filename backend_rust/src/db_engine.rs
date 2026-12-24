@@ -800,10 +800,18 @@ pub async fn list_objects(
         "postgres" => {
             let schema_filter = database
                 .filter(|s| !s.trim().is_empty())
-                .map(|s| format!("AND table_schema = '{}'", s.replace('\'', "")))
+                .map(|s| format!("AND t.table_schema = '{}'", s.replace('\'', "")))
                 .unwrap_or_default();
             let sql = format!(
-                "SELECT table_schema, table_name, table_type FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema') {schema_filter} ORDER BY table_schema, table_name"
+                "SELECT t.table_schema, t.table_name, t.table_type,
+                        COALESCE(s.n_live_tup, GREATEST(c.reltuples::bigint, 0))::bigint AS row_count,
+                        COALESCE(pg_total_relation_size(c.oid), 0)::bigint AS size_bytes
+                 FROM information_schema.tables t
+                 LEFT JOIN pg_namespace n ON n.nspname = t.table_schema
+                 LEFT JOIN pg_class c ON c.relnamespace = n.oid AND c.relname = t.table_name
+                 LEFT JOIN pg_stat_user_tables s ON s.relid = c.oid
+                 WHERE t.table_schema NOT IN ('pg_catalog', 'information_schema') {schema_filter}
+                 ORDER BY t.table_schema, t.table_name"
             );
             let res = execute_query(http, conn, &sql, None, Some(2000), None).await?;
             Ok(res
@@ -829,8 +837,8 @@ pub async fn list_objects(
                         name,
                         schema: Some(schema),
                         kind: kind.to_string(),
-                        row_count: None,
-                        size_bytes: None,
+                        row_count: r.get("row_count").and_then(|v| v.as_i64()),
+                        size_bytes: r.get("size_bytes").and_then(|v| v.as_i64()),
                     }
                 })
                 .collect())
